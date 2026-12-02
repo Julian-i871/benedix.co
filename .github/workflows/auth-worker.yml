@@ -1,0 +1,41 @@
+name: Auth Worker checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/platform-shell-modularization
+    paths:
+      - "platform/auth-worker/**"
+      - ".github/workflows/auth-worker.yml"
+  pull_request:
+    paths:
+      - "platform/auth-worker/**"
+      - ".github/workflows/auth-worker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform/auth-worker
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/auth-worker/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      - name: Build Worker bundle (dry run)
+        run: npm run build
