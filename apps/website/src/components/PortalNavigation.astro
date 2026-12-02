@@ -1,0 +1,34 @@
+---
+import type { PortalEntry } from "../data/portal";
+
+interface Props {
+  entries: PortalEntry[];
+}
+
+const { entries } = Astro.props;
+---
+<nav class="portal-list" aria-label="Benedix areas">
+  {entries.map((entry, index) => (
+    entry.status === "available" ? (
+      <a class="portal-link" href={entry.href}>
+        <span class="portal-index">{String(index + 1).padStart(2, "0")}</span>
+        <span class="portal-copy">
+          <span class="portal-name">{entry.name}</span>
+          <span class="portal-host">{entry.hostname}</span>
+        </span>
+        <svg class="portal-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </a>
+    ) : (
+      <div class="portal-link is-planned" aria-disabled="true">
+        <span class="portal-index">{String(index + 1).padStart(2, "0")}</span>
+        <span class="portal-copy">
+          <span class="portal-name">{entry.name}</span>
+          <span class="portal-host">{entry.hostname}</span>
+        </span>
+        <span class="portal-status">In preparation</span>
+      </div>
+    )
+  ))}
+</nav>

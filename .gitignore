@@ -1,0 +1,9 @@
+node_modules
+.pnpm-store
+.turbo
+dist
+.astro
+.env
+.env.*
+!.env.example
+.DS_Store

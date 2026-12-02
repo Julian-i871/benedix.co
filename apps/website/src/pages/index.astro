@@ -1,0 +1,38 @@
+---
+import BrandIdentity from "../components/BrandIdentity.astro";
+import PortalNavigation from "../components/PortalNavigation.astro";
+import { portalEntries } from "../data/portal";
+import "../styles/global.css";
+
+const title = "Benedix";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Benedix — a central entry point to the digital workspace." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#040b16" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/logo-light-600px.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/brand/logo-dark-600px.svg" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <main class="portal-page">
+        <BrandIdentity />
+        <section class="portal" aria-labelledby="portal-title">
+          <h1 id="portal-title" class="sr-only">Benedix destinations</h1>
+          <PortalNavigation entries={portalEntries} />
+        </section>
+        <section class="settings-area" aria-label="Settings">
+          <span class="settings-label">Settings</span>
+          <div class="bottom-divider" aria-hidden="true"></div>
+        </section>
+      </main>
+      <div class="future-content-space" aria-hidden="true"></div>
+    </div>
+  </body>
+</html>
