@@ -3,7 +3,7 @@ import {
   renderHomePage,
   renderUserCreationPage,
   renderUserOverviewPage,
-} from "../src/ui/views";
+} from "../../../apps/platform/src/ui/views";
 
 async function html(response: Response) {
   expect(response.status).toBe(200);
