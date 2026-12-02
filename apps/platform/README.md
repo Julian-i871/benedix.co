@@ -1,21 +1,28 @@
 # Platform Shell
 
-This directory is the source boundary for the authenticated Benedix platform UI currently served at `home.benedix.co`.
+This is the source boundary for the authenticated Benedix platform UI currently served at `home.benedix.co`.
 
-## Current state
+## Current extraction milestone
 
-The production dashboard is still served by the central Worker in `platform/auth-worker`. This folder is being established as the maintainable application source for the future platform shell. No production route or deployment is changed by this scaffold.
+The first refactoring step separates presentation from identity/session logic inside the existing Worker project:
+
+- `platform/auth-worker/src/ui/page.ts` — shared HTML document shell, global CSS, header, logo links, footer, theme behavior, and logout control.
+- `platform/auth-worker/src/ui/views.ts` — Home, User Creation, and User Overview page rendering.
+- `platform/auth-worker/src/index.ts` — request routing, session validation, API handling, and server-side role checks.
+
+This is an intermediate boundary. The UI modules are still compiled as part of the existing Worker so production behavior and deployment configuration remain unchanged. The next migration step can move the platform UI into this app directory after a build/preview setup exists.
 
 ## Migration sequence
 
-1. Extract the shared HTML page shell and design layer from the Worker.
-2. Move route-specific page rendering into focused modules (home, user creation, user overview).
-3. Keep authentication, session validation, and user authorization in the central Worker/API.
-4. Add a platform build/test harness and verify the generated output.
-5. Migrate the live `home.benedix.co` route only after preview validation.
+1. Separate page shell and route views from authentication/session code. **Completed on this branch.**
+2. Establish a reproducible TypeScript/Worker build and test workflow.
+3. Move the platform UI source into this app directory without breaking module resolution or the current Worker deployment.
+4. Keep authentication, session validation, and authorization in the central identity/API service.
+5. Verify the generated Worker in preview, then migrate the live `home.benedix.co` route only after validation.
 
 ## Invariants
 
+- No production deployment is changed by this branch.
 - Keep current URLs and behavior until a separately tested migration is approved.
 - Continue using the central Benedix identity service; do not introduce app-specific passwords.
 - Keep admin authorization enforced server-side.
