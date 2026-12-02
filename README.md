@@ -1,56 +1,43 @@
 # Benedix.co
 
-A lightweight, responsive personal landing page built with plain HTML and CSS. No framework, package manager or build step is required for the public homepage.
+A lightweight public entry point and modular personal digital platform.
 
 ## Project context
 
-**Start here:** [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md)
+Start with [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md), the portable source of truth for product goals, current infrastructure, constraints, and confirmed decisions.
 
-This document is the portable source of truth for Benedix.co's vision, confirmed architecture decisions, current GitHub and Cloudflare state, proposed technical direction, security requirements, and implementation roadmap. Read it before making changes.
+## Architecture
+
+Benedix.co uses a hybrid architecture: one central identity service and authenticated platform shell, with integrated capabilities and independently deployable applications where justified.
+
+See [Platform Architecture](./docs/architecture/PLATFORM_ARCHITECTURE.md) for the approved target design and [platform/README.md](./platform/README.md) for current Cloudflare services.
+
+## Current domain architecture
+
+- `benedix.co` — public homepage.
+- `home.benedix.co` — authenticated platform shell and integrated admin routes.
+- `auth.benedix.co` — central authentication API.
+- Future applications may receive dedicated subdomains when independent deployment is justified.
 
 ## Repository structure
 
-- `index.html` — public homepage at `benedix.co`
-- `_headers` — security-related HTTP response headers for Cloudflare Pages
-- `platform/README.md` — Cloudflare, DNS, Access and deployment architecture
-- `apps/app/` — placeholder for the private application area
-- `apps/admin/` — placeholder for the private administration area
-- `apps/files/` — placeholder for the private documents/files area
-- `assets/brand/` — approved Benedix brand assets
-- `PROJECT_CONTEXT.md` — portable project brief and technical source of truth
-- `README.md` — repository and deployment notes
+- `index.html` — current public homepage.
+- `assets/brand/` — approved Benedix brand assets.
+- `apps/` — application source areas and future application roots.
+- `platform/auth-worker/` — central identity and authentication Worker.
+- `docs/architecture/` — architecture decisions and technical documentation.
+- `PROJECT_CONTEXT.md` — portable project context.
 
-## Domain architecture
+## Deployment
 
-- `benedix.co` — public homepage, no login.
-- `app.benedix.co` — planned private application area.
-- `admin.benedix.co` — planned private administration area.
-- `files.benedix.co` — planned private files area.
+The existing Cloudflare Pages project `benedix-co` remains connected to the repository root and `main`. Do not change its root/output configuration until a preview deployment has been verified.
 
-The subdomain names are proposed placeholders and can be changed before provisioning.
+The authentication Worker and D1 database are production services. Preserve their bindings, secrets, and existing email infrastructure during unrelated work.
 
-## Cloudflare Pages
+## Working rules
 
-The existing `benedix-co` Pages project remains connected to this repository's `main` branch and deploys from the repository root (`/`). This serves the public homepage.
-
-The longer-term monorepo plan is to migrate the homepage into an application directory while preserving the existing production deployment. Do not change the Pages root/output configuration until a preview deployment has been verified. See [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) for the implementation sequence.
-
-## Cloudflare Access
-
-The private hostnames must each be protected by a Cloudflare Access self-hosted application with an explicit allow policy. The public apex domain `benedix.co` must remain outside the protected applications.
-
-Also protect or disable alternate origin hostnames (including each Pages `.pages.dev` hostname) to prevent bypassing the custom-domain Access gate. Do not treat unlinked or obscure URLs as access control.
-
-Cloudflare DNS records and Access applications for the planned subdomains are not provisioned by the repository scaffold yet. They require confirmation of the final subdomain names and the identities permitted to sign in.
-
-## Before launch
-
-- Confirm that `hello@benedix.co` exists or change the email address in `index.html`.
-- Replace placeholder copy with final personal information.
-- Implement each private application before enabling its production hostname.
-- Configure and test Cloudflare Access, including the Pages origin hostname.
-- Test the site on mobile and desktop.
-
-## Local preview
-
-Open `index.html` directly in a browser. There is no build step for the current public homepage.
+- Keep user-facing product interfaces in English.
+- Follow the device's light/dark preference; do not introduce a manual theme toggle without an explicit decision.
+- Never commit passwords, tokens, secrets, or private user data.
+- Do not create production subdomains, Access applications, databases, buckets, or paid resources without a concrete feature requirement and an explicit deployment plan.
+- Do not modify EmailWorker, MX/SPF/DKIM records, or email routing as part of platform work.
