@@ -97,9 +97,9 @@ At the time of verification, no DNS records for the proposed `app`, `admin`, `fi
 
 **Important deployment constraint:** the existing Pages project currently builds from the repository root. If the monorepo is reorganized, update the Pages build configuration deliberately and test a preview deployment before changing production. Do not move the homepage into a subdirectory without updating the Pages root/output settings.
 
-## 6. Recommended implementation direction (proposals, not all approved)
+## 6. Technical direction and decision status
 
-The following is the proposed technical direction from the implementation planning discussion. Treat it as a recommendation awaiting confirmation where a specific framework or library has not been explicitly approved.
+This section distinguishes selected technologies for the current public portal from proposals for future applications. Do not treat future proposals as approved until requirements are known.
 
 ### Monorepo tooling — selected for the initial foundation
 - pnpm workspaces for package management.
@@ -203,18 +203,23 @@ For monorepo efficiency, configure path-aware CI/deployments later so a change t
 Work in this order:
 
 ### Phase 1 — Establish the monorepo foundation
-- Inspect current repository and branch state.
-- Create a development branch.
-- Add pnpm workspace and Turborepo configuration.
-- Add shared TypeScript/tooling configuration.
-- Preserve the existing homepage and brand assets.
-- Document the migration and deployment rollback approach.
+- [x] Inspect current repository and branch state.
+- [x] Create `feature/portal-rebuild` from `main`.
+- [x] Add pnpm workspace and Turborepo configuration.
+- [x] Add shared TypeScript and Prettier configuration.
+- [x] Preserve the existing production homepage and brand assets on `main`.
+- [x] Document the migration and deployment rollback approach.
+- [ ] Generate and commit the pnpm lockfile after a successful dependency install.
 
 ### Phase 2 — Modularize the public website
-- Create the website app (Astro is the current proposal).
-- Rebuild the current homepage using reusable components.
-- Preserve content, design direction, responsive behavior, metadata, and brand assets.
-- Test locally and through a Cloudflare preview deployment.
+- [x] Create the Astro website app in `apps/website`.
+- [x] Build reusable header, portal navigation, and footer components.
+- [x] Add a typed, data-driven registry for portal destinations.
+- [x] Implement system-preference light/dark themes and responsive layouts.
+- [x] Use the approved Benedix brand assets.
+- [ ] Validate the production build and type checks.
+- [ ] Review the site on mobile, tablet, and desktop in both orientations.
+- [ ] Test a Cloudflare preview deployment.
 
 ### Phase 3 — Move the Pages build to the monorepo app
 - Update the existing `benedix-co` Pages project to build from the website app.
@@ -276,6 +281,4 @@ Not yet verified:
 
 The production Cloudflare Pages configuration and `main` branch have not been changed. Do not delete the old root homepage or change the production Pages build root until the Astro preview has been built and reviewed successfully.
 
-The next task is to confirm the CI build, correct any build or type errors, then review the preview deployment before production migration.
-
-Before implementing, inspect the current repository again and verify whether any work has been added since this document was last updated.
+The immediate next task is to obtain a successful CI build and Astro typecheck, fix any reported issues, then conduct responsive visual QA and a Cloudflare preview deployment before production migration.
