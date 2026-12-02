@@ -265,3 +265,30 @@ When continuing this project:
 The next recommended task is **Phase 1: establish the monorepo foundation on a development branch**, without changing the production homepage or Cloudflare Pages configuration yet.
 
 Before implementing, inspect the current repository again and verify whether any work has been added since this document was last updated.
+
+
+## 14. Approved hybrid platform architecture (2026-12-02)
+
+The user selected a **hybrid application architecture**. This decision supersedes earlier proposals that treated `app.benedix.co`, `admin.benedix.co`, and `files.benedix.co` as a fixed three-subdomain target.
+
+Approved direction:
+- One central identity/authentication service.
+- One authenticated platform shell at the existing `home.benedix.co`.
+- Small platform capabilities (including current admin user-management routes) remain integrated in the shell.
+- Larger applications may be deployed independently on dedicated subdomains when justified.
+- All applications reuse central identity, shared design conventions, and API contracts.
+- One GitHub monorepo, with independent app deployments where needed.
+
+Verified current domains/services:
+- `benedix.co`: public Cloudflare Pages homepage.
+- `home.benedix.co`: authenticated platform dashboard served by Worker `benedix-platform-auth`.
+- `auth.benedix.co`: authentication API served by the same Worker.
+- D1 database `benedix-platform-auth` is bound as `DB`.
+- Worker secret binding: `ADMIN_BOOTSTRAP_TOKEN`.
+- Admin pages: `/admin-user-creation` and `/admin-user-overview` on `home.benedix.co`.
+
+Future subdomains such as `files.benedix.co` and `projects.benedix.co` are examples only. Do not provision them until the corresponding application requirements, access model, and deployment are ready. A separate `admin.benedix.co` is not required by default.
+
+See [docs/architecture/PLATFORM_ARCHITECTURE.md](docs/architecture/PLATFORM_ARCHITECTURE.md) for the full architecture, trust boundaries, data strategy, target repository layout, and implementation sequence.
+
+This decision does not authorize changes to production DNS, Access policies, email records, database resources, or current deployments. Preserve the live platform while implementing incrementally.
