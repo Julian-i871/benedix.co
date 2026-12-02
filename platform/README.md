@@ -1,42 +1,35 @@
-# Benedix.co platform architecture
+# Benedix.co platform
 
-## Domain model
+The approved architecture is hybrid: a central identity service and authenticated platform shell, with applications that can either be integrated into the shell or independently deployed.
 
-- `benedix.co` — public landing page; no Cloudflare Access login.
-- `app.benedix.co` — private application area.
-- `admin.benedix.co` — private administration area.
-- `files.benedix.co` — private documents and file area.
+Read [the platform architecture](../docs/architecture/PLATFORM_ARCHITECTURE.md) for the target design, current-versus-planned infrastructure, security boundaries, and implementation sequence.
 
-The three subdomains above are proposed placeholders. Confirm their final names and purpose before provisioning production hostnames.
+## Current production services
 
-## Hosting model
-
-The public homepage remains on the existing Cloudflare Pages project `benedix-co`, connected to the repository root and the GitHub `main` branch.
-
-Each private area should be deployed as its own Cloudflare Pages project, connected to this same repository with its own root directory:
-
-| Hostname | Pages project | Repository root |
+| Hostname | Responsibility | Implementation |
 |---|---|---|
-| app.benedix.co | benedix-app | apps/app |
-| admin.benedix.co | benedix-admin | apps/admin |
-| files.benedix.co | benedix-files | apps/files |
+| `benedix.co` | Public homepage and sign-in entry | Cloudflare Pages project `benedix-co` |
+| `home.benedix.co` | Authenticated dashboard and integrated platform routes | Worker `benedix-platform-auth` |
+| `auth.benedix.co` | Login, logout, session and user API | Same Worker `benedix-platform-auth` |
 
-This keeps deployments and future application code independent while retaining one monorepo.
+The Worker uses the existing D1 database `benedix-platform-auth` through binding `DB` and the Cloudflare secret `ADMIN_BOOTSTRAP_TOKEN`.
 
-## Access and DNS
+## Platform boundaries
 
-Each private custom hostname must have its own Cloudflare Access self-hosted application and an explicit allow policy for approved identities. The apex hostname `benedix.co` must not be included in a protected wildcard.
+- Identity is centralized. Applications must not maintain separate passwords or independent user directories.
+- The platform shell owns app discovery, shared navigation, account context, and integrated features such as user administration.
+- Independent applications own their domain-specific workflows, APIs, data model, tests, and release lifecycle.
+- Protected operations must validate identity and authorization server-side.
+- Current admin pages remain integrated at `/admin-user-creation` and `/admin-user-overview` on `home.benedix.co`.
 
-Do not publish a private hostname until:
-1. its origin Pages project exists and has a successful deployment;
-2. its Access application and allow policy are active;
-3. the corresponding Pages `.pages.dev` hostname is also considered, so it cannot be used to bypass the custom-domain Access gate.
+## Future application hostnames
 
-DNS records and Access applications are intentionally not provisioned by this scaffold. They depend on the final hostname list, the applications' deployment state, and the identity/email addresses that should be allowed.
+Names such as `files.benedix.co` and `projects.benedix.co` are examples only. Create a hostname only when the application is ready, its access policy is defined, and its deployment has been tested. A separate `admin.benedix.co` is not required by default.
 
-## Deployment conventions
+## Operational constraints
 
-- `main` is the production branch.
-- The root Pages project deploys from `/`.
-- Private Pages projects deploy from their respective `apps/<name>` directories.
-- Keep credentials, API tokens, and private user data out of Git.
+- Preserve the live public Pages project and current authentication Worker.
+- Do not modify email DNS records, MX/SPF/DKIM, EmailWorker, or inbox routing as part of platform work.
+- Do not provision production DNS, Cloudflare Access apps, databases, buckets, or paid resources without a concrete feature requirement and an explicit deployment plan.
+- Review cookie scope, CORS, CSRF, alternate origin hostnames, and server-side authorization before onboarding each independent app.
+- Never commit credentials, API tokens, passwords, or session secrets.
