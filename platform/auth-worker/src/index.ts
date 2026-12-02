@@ -150,6 +150,36 @@ async function handleApi(request: Request, env: Env) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.hostname === "auth.benedix.co" && url.pathname === "/setup" && request.method === "GET") {
+      return page("Administrator setup", `<div class="muted">BENEDIX · INITIAL SETUP</div>
+        <h1>Activate administrator</h1>
+        <p>This one-time setup activates <strong>admin@benedix.co</strong>. Choose a unique password of at least 14 characters. Do not reuse a password from another service.</p>
+        <form id="setup">
+          <label>Bootstrap token</label><input name="token" type="password" autocomplete="off" required>
+          <label>Administrator password</label><input name="password" type="password" minlength="14" autocomplete="new-password" required>
+          <label>Confirm password</label><input name="confirm" type="password" minlength="14" autocomplete="new-password" required>
+          <button type="submit">Activate administrator</button>
+          <p id="result" class="muted" role="status" aria-live="polite"></p>
+        </form>
+        <script>
+          document.getElementById("setup").onsubmit = async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const data = Object.fromEntries(new FormData(form));
+            const result = document.getElementById("result");
+            if (data.password !== data.confirm) { result.textContent = "The passwords do not match."; return; }
+            const button = form.querySelector("button");
+            button.disabled = true; result.textContent = "Activating…";
+            try {
+              const response = await fetch("/api/bootstrap", {method:"POST",headers:{"content-type":"application/json","X-Bootstrap-Token":data.token},body:JSON.stringify({password:data.password})});
+              const payload = await response.json();
+              if (!response.ok) throw new Error(payload.error || "Setup failed.");
+              form.reset(); result.textContent = "Administrator activated. You can now sign in at benedix.co.";
+            } catch (error) { result.textContent = error.message || "Setup failed."; }
+            finally { button.disabled = false; }
+          };
+        </script>`);
+    }
     if (url.pathname.startsWith("/api/")) return handleApi(request, env);
     if (url.hostname === "home.benedix.co") {
       const user = await currentUser(request, env);
