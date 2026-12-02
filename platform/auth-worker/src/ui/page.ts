@@ -3,7 +3,7 @@
  * Kept separate from identity/session logic so the UI can be migrated
  * independently without changing authentication behavior.
  */
-function page(title: string, body: string, sectionLabel = "Home") {
+export function page(title: string, body: string, sectionLabel = "Home") {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#040b16"><title>${title} · Benedix</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
   :root{color-scheme:dark;--bg:#040b16;--surface:#081426;--surface2:#0b1b31;--text:#f8f8f8;--muted:#9ba9bb;--subtle:#8293a8;--line:rgba(222,232,245,.14);--red:#e00213;--blue:#00438f;--input:#040b16;--shadow:rgba(0,0,0,.22)}
   @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f6f9;--surface:#fff;--surface2:#e9eef5;--text:#101a29;--muted:#596779;--subtle:#718096;--line:rgba(18,36,59,.15);--red:#d40012;--blue:#00438f;--input:#fff;--shadow:rgba(18,36,59,.08)}}
