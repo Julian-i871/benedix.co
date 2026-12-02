@@ -1,0 +1,9 @@
+name = "benedix-platform-auth"
+main = "src/index.ts"
+compatibility_date = "2026-12-02"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "benedix-platform-auth"
+database_id = "85a5af55-1835-4267-8a74-44455ac973aa"
+migrations_dir = "migrations"

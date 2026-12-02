@@ -47,6 +47,21 @@
     .wordmark span { color:var(--red); }
     nav { display:flex; gap:34px; color:var(--muted); font:11px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
     nav a:hover, .footer-link:hover { color:var(--white); }
+    .login-link { color:var(--white); border:1px solid var(--line); padding:10px 14px; transition:border-color .2s,background .2s; }
+    .login-link:hover { border-color:rgba(224,2,19,.65); background:rgba(224,2,19,.08); }
+    .login-overlay { position:fixed; inset:0; z-index:20; display:none; place-items:center; padding:20px; background:rgba(1,6,14,.82); backdrop-filter:blur(12px); }
+    .login-overlay.open { display:grid; }
+    .login-panel { width:min(430px,100%); padding:34px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 90px rgba(0,0,0,.45); position:relative; }
+    .login-close { position:absolute; top:15px; right:17px; border:0; background:none; color:var(--muted); font-size:23px; cursor:pointer; }
+    .login-panel h2 { margin:14px 0 8px; font-size:30px; }
+    .login-panel p { color:var(--muted); font-size:13px; line-height:1.7; }
+    .login-panel label { display:block; margin:18px 0 7px; color:#d7e2ef; font:10px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .login-panel input { width:100%; padding:13px 14px; border:1px solid var(--line); background:var(--bg); color:var(--white); font:14px "Manrope",sans-serif; outline:none; }
+    .login-panel input:focus { border-color:var(--blue); }
+    .login-submit { width:100%; margin-top:22px; padding:14px; border:0; background:var(--red); color:#fff; font:10px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
+    .login-submit:disabled { opacity:.6; cursor:wait; }
+    .login-message { min-height:20px; margin:13px 0 0!important; color:#ff8790!important; font-size:12px!important; }
+    @media(max-width:520px) { .login-link { padding:8px 10px; } .login-panel { padding:28px 22px; } }
     .hero { min-height:620px; display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:36px; padding:72px 0 90px; }
     .eyebrow { display:flex; align-items:center; gap:11px; color:#d7e2ef; font:10px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
     .eyebrow:before { content:""; width:25px; height:2px; background:var(--red); }
@@ -118,6 +133,7 @@
         <a href="#spaces">Spaces</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
+        <a class="login-link" id="login-open" href="#login">Sign in</a>
       </nav>
     </header>
     <main>
@@ -172,11 +188,59 @@
         <a class="footer-link" href="mailto:hello@benedix.co">HELLO@BENEDIX.CO ↗</a>
       </section>
     </main>
+    <div class="login-overlay" id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <section class="login-panel">
+        <button class="login-close" id="login-close" type="button" aria-label="Close sign in">×</button>
+        <div class="eyebrow">Private access</div>
+        <h2 id="login-title">Welcome back.</h2>
+        <p>Sign in to access your Benedix home.</p>
+        <form id="login-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="login-submit" id="login-submit" type="submit">Sign in</button>
+          <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
     <footer>
       <span>© <span id="year">2026</span> BENEDIX</span>
       <span>INDEPENDENT BY DESIGN.</span>
     </footer>
   </div>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const authUrl = "https://auth.benedix.co";
+    const overlay = document.getElementById("login-overlay");
+    const form = document.getElementById("login-form");
+    const message = document.getElementById("login-message");
+    const submit = document.getElementById("login-submit");
+    function openLogin() { overlay.classList.add("open"); document.getElementById("login-email").focus(); }
+    function closeLogin() { overlay.classList.remove("open"); history.replaceState(null, "", location.pathname + location.hash.replace("#login", "")); }
+    document.getElementById("login-open").addEventListener("click", event => { event.preventDefault(); openLogin(); });
+    document.getElementById("login-close").addEventListener("click", closeLogin);
+    overlay.addEventListener("click", event => { if (event.target === overlay) closeLogin(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeLogin(); });
+    form.addEventListener("submit", async event => {
+      event.preventDefault(); message.textContent = ""; submit.disabled = true; submit.textContent = "Signing in…";
+      const values = Object.fromEntries(new FormData(form));
+      try {
+        const response = await fetch(authUrl + "/api/login", { method:"POST", credentials:"include", headers:{"content-type":"application/json"}, body:JSON.stringify(values) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Sign in failed. Please try again.");
+        location.href = "https://home.benedix.co";
+      } catch (error) {
+        message.textContent = error.message || "Could not connect. Please try again.";
+      } finally { submit.disabled = false; submit.textContent = "Sign in"; }
+    });
+    if (new URLSearchParams(location.search).get("login") === "required") openLogin();
+    fetch(authUrl + "/api/me", { credentials:"include" }).then(response => {
+      if (response.ok) {
+        const link = document.getElementById("login-open");
+        link.textContent = "Open home"; link.href = "https://home.benedix.co";
+      }
+    }).catch(() => {});
+  </script>
 </body>
 </html>
