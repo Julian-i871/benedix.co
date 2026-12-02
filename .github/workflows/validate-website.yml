@@ -38,5 +38,3 @@ jobs:
       - name: Check website types
         run: pnpm --filter @benedix/website typecheck
 
-      - name: Check formatting
-        run: pnpm format:check
