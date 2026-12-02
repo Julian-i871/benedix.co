@@ -86,7 +86,7 @@ function page(title: string, body: string, sectionLabel = "Home") {
   .section-title{font-size:22px;letter-spacing:-.015em;font-weight:600}
   .section-kicker{font-size:12px}
   .app-grid{gap:16px}
-  .app-card{min-height:164px;padding:20px;border-radius:12px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--red),var(--blue)) border-box;box-shadow:0 2px 8px var(--shadow);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+  .app-card{min-height:164px;padding:20px;border-radius:12px;border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--red),var(--blue)) border-box;box-shadow:0 2px 8px var(--shadow);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
   .app-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--shadow);filter:saturate(1.18) brightness(1.04)}
   .app-icon{width:40px;height:40px;border-radius:10px;margin-bottom:16px;font-size:19px}
   .app-name{font-size:16px;font-weight:600;letter-spacing:0}
@@ -99,13 +99,14 @@ function page(title: string, body: string, sectionLabel = "Home") {
   .field input:focus{outline:2px solid color-mix(in srgb,var(--blue) 30%,transparent);outline-offset:0}
   button.primary{border-radius:8px;padding:12px 18px;font:14px "72","72full",Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none}
   .signout{border-radius:8px;padding:9px 15px;font:14px "72","72full",Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none}
+  .home-button{text-decoration:none}
   .user-list li{font-size:14px}
   .user-role{font-size:12px}
   .footer{font-size:11px}
   @media(max-width:520px){header{height:70px}.app-card{min-height:145px}.section{margin-top:38px}}
 
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-  </style></head><body><header><div class="brand-wrap"><a class="brand" href="https://home.benedix.co" aria-label="Benedix home"><picture><source srcset="https://benedix.co/assets/brand/logo-light-600px.svg" media="(prefers-color-scheme: light)"><img class="brand-logo" src="https://benedix.co/assets/brand/logo-dark-600px.svg" alt=""></picture><span class="brand-word">BENE<span>D</span>IX</span></a><span class="page-context">${sectionLabel}</span></div><div class="header-actions"><button class="signout" id="logout" type="button">Sign out</button></div></header><main>${body}</main><footer class="footer"><span>© ${new Date().getFullYear()} BENEDIX</span><span>INDEPENDENT BY DESIGN.</span></footer><script>document.getElementById("logout")?.addEventListener("click",async()=>{try{await fetch("https://auth.benedix.co/api/logout",{method:"POST",credentials:"include"})}finally{location.href="https://benedix.co"}})</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  </style></head><body><header><div class="brand-wrap"><a class="brand" href="https://benedix.co" aria-label="Benedix start page"><picture><source srcset="https://benedix.co/assets/brand/logo-light-600px.svg" media="(prefers-color-scheme: light)"><img class="brand-logo" src="https://benedix.co/assets/brand/logo-dark-600px.svg" alt=""></picture><span class="brand-word">BENE<span>D</span>IX</span></a><span class="page-context">${sectionLabel}</span></div><div class="header-actions"><a class="signout home-button" href="/" aria-label="Home on this domain">Home</a><button class="signout" id="logout" type="button">Sign out</button></div></header><main>${body}</main><footer class="footer"><span>© ${new Date().getFullYear()} BENEDIX</span><span>INDEPENDENT BY DESIGN.</span></footer><script>document.getElementById("logout")?.addEventListener("click",async()=>{try{await fetch("https://auth.benedix.co/api/logout",{method:"POST",credentials:"include"})}finally{location.href="https://benedix.co"}})</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 async function handleApi(request: Request, env: Env) {
   const url = new URL(request.url);
