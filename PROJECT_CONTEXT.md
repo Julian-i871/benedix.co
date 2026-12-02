@@ -267,28 +267,21 @@ The next recommended task is **Phase 1: establish the monorepo foundation on a d
 Before implementing, inspect the current repository again and verify whether any work has been added since this document was last updated.
 
 
-## 14. Approved hybrid platform architecture (2026-12-02)
 
-The user selected a **hybrid application architecture**. This decision supersedes earlier proposals that treated `app.benedix.co`, `admin.benedix.co`, and `files.benedix.co` as a fixed three-subdomain target.
+## 15. Platform shell modularization progress (2026-12-02)
 
-Approved direction:
-- One central identity/authentication service.
-- One authenticated platform shell at the existing `home.benedix.co`.
-- Small platform capabilities (including current admin user-management routes) remain integrated in the shell.
-- Larger applications may be deployed independently on dedicated subdomains when justified.
-- All applications reuse central identity, shared design conventions, and API contracts.
-- One GitHub monorepo, with independent app deployments where needed.
+Feature branch: `feature/platform-shell-modularization`; pull request: [#4](https://github.com/Julian-i871/benedix.co/pull/4). All changes remain on the feature branch.
 
-Verified current domains/services:
-- `benedix.co`: public Cloudflare Pages homepage.
-- `home.benedix.co`: authenticated platform dashboard served by Worker `benedix-platform-auth`.
-- `auth.benedix.co`: authentication API served by the same Worker.
-- D1 database `benedix-platform-auth` is bound as `DB`.
-- Worker secret binding: `ADMIN_BOOTSTRAP_TOKEN`.
-- Admin pages: `/admin-user-creation` and `/admin-user-overview` on `home.benedix.co`.
+Completed on this branch:
+- Shared HTML shell and CSS moved to `apps/platform/src/ui/page.ts`.
+- Home, User Creation, and User Overview view rendering moved to `apps/platform/src/ui/views.ts`.
+- The Worker entrypoint imports the platform UI from the app source boundary. Request routing, authentication, session validation, API handling, and admin authorization remain in `platform/auth-worker/src/index.ts`.
+- Worker TypeScript configuration includes the platform app source.
+- Added Worker package scripts, strict TypeScript configuration, five focused view tests, and GitHub Actions CI for type-checking, tests, and Wrangler dry-run builds.
+- `apps/platform/README.md` documents the current source/deployment boundary and next steps.
 
-Future subdomains such as `files.benedix.co` and `projects.benedix.co` are examples only. Do not provision them until the corresponding application requirements, access model, and deployment are ready. A separate `admin.benedix.co` is not required by default.
+Validation: the latest feature-branch CI run completed successfully for dependency installation, TypeScript type-check, tests, and Wrangler dry-run build.
 
-See [docs/architecture/PLATFORM_ARCHITECTURE.md](docs/architecture/PLATFORM_ARCHITECTURE.md) for the full architecture, trust boundaries, data strategy, target repository layout, and implementation sequence.
+This is a source-level application boundary, not yet a separately deployed platform service. The existing Worker bundles the platform UI to preserve server-side session checks and admin authorization. No production Worker, Pages deployment, DNS, D1 data, secrets, or email configuration has been changed.
 
-This decision does not authorize changes to production DNS, Access policies, email records, database resources, or current deployments. Preserve the live platform while implementing incrementally.
+Next: create an isolated preview runtime with a separate test database, preview-only host/origin configuration, and no access to production identity data. Validate sign-in, session handling, admin-only routes, user creation/listing, light/dark mode, and sign-out there. Do not merge or deploy this branch to production until that preview validation is complete.

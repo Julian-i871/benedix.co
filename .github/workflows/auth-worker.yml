@@ -1,0 +1,48 @@
+name: Auth Worker checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/platform-shell-modularization
+    paths:
+      - "platform/auth-worker/**"
+      - ".github/workflows/auth-worker.yml"
+  pull_request:
+    paths:
+      - "platform/auth-worker/**"
+      - ".github/workflows/auth-worker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform/auth-worker
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      - name: Build Worker bundle (dry run)
+        run: npm run build
+      - name: Build isolated preview bundle
+        run: npx wrangler deploy --dry-run --outdir=dist-preview --config wrangler.preview.toml
+      - name: Upload preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: benedix-platform-preview-bundle
+          path: platform/auth-worker/dist-preview/
+          if-no-files-found: error
+          retention-days: 3
