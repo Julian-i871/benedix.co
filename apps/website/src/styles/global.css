@@ -68,6 +68,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   color: var(--light-muted);
 }
 .settings summary::-webkit-details-marker { display: none; }
+.settings summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .settings summary:hover { background: rgba(100, 120, 145, .1); color: var(--light-text); }
 .settings svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .settings-panel {
@@ -106,7 +107,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   background: var(--light-surface);
   transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
-.portal-link:hover, .portal-link:focus-visible {
+.portal-link:where(a):hover, .portal-link:where(a):focus-visible {
   border-color: rgba(0, 67, 143, .45);
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(10, 25, 45, .06);
@@ -138,9 +139,9 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   .settings summary:hover { color: var(--dark-text); }
   .settings-panel { background: var(--dark-surface); border-color: var(--dark-line); color: var(--dark-muted); box-shadow: 0 12px 32px rgba(0,0,0,.28); }
   .settings-title { color: var(--dark-text); }
-  .intro p, .portal-index, .portal-host, .portal-arrow, .footer { color: var(--dark-muted); }
+  .intro p, .portal-index, .portal-host, .portal-arrow, .portal-status, .footer { color: var(--dark-muted); }
   .portal-link { background: var(--dark-surface); border-color: var(--dark-line); }
-  .portal-link:hover, .portal-link:focus-visible { border-color: rgba(0, 100, 200, .65); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+  .portal-link:where(a):hover, .portal-link:where(a):focus-visible { border-color: rgba(0, 100, 200, .65); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
   .footer { border-color: var(--dark-line); }
 }
 @media (max-width: 560px) {
