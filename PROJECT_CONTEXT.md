@@ -49,7 +49,7 @@ The following subdomains are the current working proposal, not yet all provision
 | `files.benedix.co` | Documents and file library | Planned |
 | `api.benedix.co` | Shared API/backend endpoint | Possible future addition |
 
-The public homepage is intentionally minimal: approved Benedix logo, a central destination-selection list, and a settings control. Do not add marketing copy, a hero section, or decorative content unless explicitly requested. Private areas must remain visibly planned and non-clickable until implemented and access-protected.
+The public homepage is intentionally minimal and follows the user's visual reference: one large, centered, high-resolution Benedix emblem at the top; the lowercase word `benedix` centered immediately beneath it; a centered destination-selection list; a centered `Settings` label below the list; and a horizontal divider with an otherwise empty lower area reserved for future additions. Do not add marketing copy, a hero paragraph, a top-left brand/header, a top-right gear, copyright text, or footer slogan. The high-resolution light logo (`logo-light-1.2k.svg`) is used on a pure white page background; the high-resolution dark logo (`logo-dark-2k.svg`) is used on a `#040b16` page background so the square SVG canvas blends into the page without a visible box. Private areas must remain visibly planned and non-clickable until implemented and access-protected.
 
 The names and boundaries can be revisited before creating production DNS records or Cloudflare applications.
 
@@ -268,10 +268,11 @@ The previous plain HTML homepage remains on `main` as the production rollback po
 
 Implemented on the rebuild branch:
 - Astro static-site application scaffold.
-- Reusable `SiteHeader`, `PortalNavigation`, and `SiteFooter` components.
+- Reusable `BrandIdentity` and `PortalNavigation` components. The former top header and footer components have been removed because they no longer match the approved minimal layout.
 - Central typed portal registry in `apps/website/src/data/portal.ts`.
 - Responsive portal layout and system-preference light/dark themes.
-- Theme-aware Benedix logo and favicon variants using existing brand assets.
+- Large, centered, high-resolution logo with theme-matched page background and lowercase `benedix` wordmark.
+- Centered `Settings` label, divider, and reserved empty lower area; no top header or copyright/footer.
 - Planned destinations are displayed but not clickable until their services are deployed.
 - GitHub Actions workflow for build and Astro type validation; run 12 completed successfully on 2026-12-02.
 - Separate Cloudflare Pages preview project configured for `apps/website`.
@@ -284,4 +285,4 @@ Not yet verified:
 
 The production Cloudflare Pages configuration and `main` branch have not been changed. Do not delete the old root homepage or change the production Pages build root until the Astro preview has been built and reviewed successfully.
 
-The immediate next task is visual QA of `https://10d83bfe.benedix-portal-preview.pages.dev` across mobile/tablet/desktop and light/dark modes. Do not change the production Pages project or merge PR #1 until visual QA and the lockfile work are complete.
+The immediate next task is visual QA of the updated portal layout at the latest successful deployment URL, checking logo/background blending and spacing on mobile/tablet/desktop in both color schemes. Do not change the production Pages project or merge PR #1 until visual QA and the lockfile work are complete.
