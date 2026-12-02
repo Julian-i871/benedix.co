@@ -4,243 +4,85 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#040b16">
-  <meta name="description" content="Benedix — a personal digital home for projects, ideas and things in motion.">
+  <meta name="description" content="Benedix — a personal digital home.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Benedix — Independent by design">
-  <meta property="og:description" content="A personal digital home for projects, ideas and things in motion.">
+  <meta property="og:title" content="Benedix">
+  <meta property="og:description" content="A personal digital home.">
   <meta property="og:image" content="https://benedix.co/assets/brand/logo-dark-2k.svg">
   <meta name="twitter:card" content="summary">
-  <title>BENEDIX — Independent by design</title>
+  <title>Benedix</title>
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #040b16;
-      --surface: #081426;
-      --surface-2: #0b1b31;
-      --navy: #01162e;
-      --blue: #00438f;
-      --red: #e00213;
-      --white: #f8f8f8;
-      --muted: #9ba9bb;
-      --line: rgba(222,232,245,.13);
-      --max: 1160px;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; min-height: 100vh; color: var(--white);
-      background: radial-gradient(ellipse at 77% 10%, rgba(0,67,143,.23), transparent 38rem),
-                  radial-gradient(ellipse at 15% 75%, rgba(224,2,19,.08), transparent 32rem), var(--bg);
-      font-family: "Manrope", sans-serif; -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .shell { width: min(var(--max), calc(100% - 56px)); margin: 0 auto; }
-    header { height: 92px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
-    .brand { display:flex; align-items:center; gap:13px; }
-    .brand img { width:43px; height:43px; object-fit:contain; border-radius:50%; }
-    .wordmark { font-size:15px; font-weight:800; letter-spacing:.22em; }
-    .wordmark span { color:var(--red); }
-    nav { display:flex; gap:34px; color:var(--muted); font:11px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
-    nav a:hover, .footer-link:hover { color:var(--white); }
-    .login-link { color:var(--white); border:1px solid var(--line); padding:10px 14px; transition:border-color .2s,background .2s; }
-    .login-link:hover { border-color:rgba(224,2,19,.65); background:rgba(224,2,19,.08); }
-    .login-overlay { position:fixed; inset:0; z-index:20; display:none; place-items:center; padding:20px; background:rgba(1,6,14,.82); backdrop-filter:blur(12px); }
-    .login-overlay.open { display:grid; }
-    .login-panel { width:min(430px,100%); padding:34px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 90px rgba(0,0,0,.45); position:relative; }
-    .login-close { position:absolute; top:15px; right:17px; border:0; background:none; color:var(--muted); font-size:23px; cursor:pointer; }
-    .login-panel h2 { margin:14px 0 8px; font-size:30px; }
-    .login-panel p { color:var(--muted); font-size:13px; line-height:1.7; }
-    .login-panel label { display:block; margin:18px 0 7px; color:#d7e2ef; font:10px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .login-panel input { width:100%; padding:13px 14px; border:1px solid var(--line); background:var(--bg); color:var(--white); font:14px "Manrope",sans-serif; outline:none; }
-    .login-panel input:focus { border-color:var(--blue); }
-    .login-submit { width:100%; margin-top:22px; padding:14px; border:0; background:var(--red); color:#fff; font:10px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
-    .login-submit:disabled { opacity:.6; cursor:wait; }
-    .login-message { min-height:20px; margin:13px 0 0!important; color:#ff8790!important; font-size:12px!important; }
-    @media(max-width:520px) { .login-link { padding:8px 10px; } .login-panel { padding:28px 22px; } }
-    .hero { min-height:620px; display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:36px; padding:72px 0 90px; }
-    .eyebrow { display:flex; align-items:center; gap:11px; color:#d7e2ef; font:10px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
-    .eyebrow:before { content:""; width:25px; height:2px; background:var(--red); }
-    h1 { max-width:760px; margin:28px 0 24px; font-size:clamp(58px,8vw,104px); line-height:.96; letter-spacing:-.075em; font-weight:600; }
-    h1 .accent { color:#e00213; }
-    .intro { max-width:520px; color:var(--muted); font-size:16px; line-height:1.9; }
-    .hero-actions { display:flex; gap:14px; align-items:center; margin-top:34px; }
-    .primary-link { display:inline-flex; align-items:center; gap:16px; padding:14px 18px; background:var(--red); color:#fff; font:11px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; transition:transform .2s,background .2s; }
-    .primary-link:hover { transform:translateY(-2px); background:#b90010; }
-    .subtle-link { color:var(--muted); font-size:12px; }
-    .hero-art { display:grid; place-items:center; position:relative; min-height:420px; }
-    .hero-art:before { content:""; position:absolute; width:min(390px,90%); aspect-ratio:1; border:1px solid rgba(0,67,143,.45); border-radius:50%; box-shadow:0 0 90px rgba(0,67,143,.13),inset 0 0 80px rgba(0,67,143,.08); }
-    .hero-art:after { content:""; position:absolute; width:min(300px,70%); aspect-ratio:1; border:1px solid rgba(224,2,19,.22); border-radius:50%; transform:rotate(-28deg) scaleX(1.25); }
-    .hero-logo { position:relative; z-index:1; width:min(330px,78%); aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 22px 45px rgba(0,0,0,.4)); }
-    .hero-note { position:absolute; bottom:6px; color:#71839a; font:9px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
-    .rule { height:1px; background:var(--line); }
-    .spaces { padding:82px 0 105px; }
-    .section-head { display:flex; align-items:end; justify-content:space-between; margin-bottom:30px; }
-    h2 { margin:14px 0 0; font-size:clamp(32px,5vw,48px); font-weight:600; letter-spacing:-.06em; }
-    .section-meta { color:#71839a; font:10px "DM Mono",monospace; letter-spacing:.12em; }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
-    .space-card { min-height:260px; padding:25px; display:flex; flex-direction:column; background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 70%),var(--surface); border:1px solid var(--line); position:relative; overflow:hidden; }
-    .space-card:before { content:""; position:absolute; top:0; left:0; width:100%; height:2px; background:linear-gradient(90deg,var(--red),var(--blue)); opacity:.9; }
-    .card-top { display:flex; justify-content:space-between; color:#8293a8; font:10px "DM Mono",monospace; letter-spacing:.1em; }
-    .card-symbol { color:var(--red); font-size:18px; }
-    .space-card h3 { margin:auto 0 9px; font-size:23px; font-weight:600; letter-spacing:-.04em; }
-    .space-card p { margin:0; max-width:290px; color:var(--muted); font-size:12px; line-height:1.8; }
-    .card-status { display:flex; align-items:center; gap:8px; margin-top:24px; color:#8fa0b4; font:9px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .card-status i { width:6px; height:6px; border-radius:50%; background:var(--red); }
-    .about { display:grid; grid-template-columns:1fr 1fr; gap:50px; padding:62px 0 80px; border-top:1px solid var(--line); }
-    .about p { margin:0; max-width:550px; color:var(--muted); font-size:14px; line-height:1.95; }
-    .contact { display:flex; justify-content:space-between; align-items:center; gap:30px; padding:44px 0 58px; border-top:1px solid var(--line); }
-    .contact h2 { font-size:clamp(27px,4vw,40px); }
-    .footer-link { color:var(--muted); font:10px "DM Mono",monospace; letter-spacing:.1em; }
-    footer { min-height:78px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); color:#71839a; font:9px "DM Mono",monospace; letter-spacing:.1em; }
-    @media(max-width:800px) {
-      .hero { grid-template-columns:1fr; padding:90px 0 70px; gap:24px; }
-      .hero-art { min-height:330px; }
-      .hero-logo { width:min(260px,70%); }
-      .hero-art:before { width:300px; }
-      .hero-art:after { width:230px; }
-      .grid { grid-template-columns:1fr; }
-      .space-card { min-height:220px; }
-      .about { grid-template-columns:1fr; gap:18px; }
-    }
-    @media(max-width:520px) {
-      .shell { width:calc(100% - 36px); }
-      header { height:76px; }
-      .brand img { width:36px; height:36px; }
-      nav { gap:15px; font-size:9px; }
-      .wordmark { font-size:13px; }
-      h1 { font-size:clamp(55px,15vw,78px); }
-      .intro { font-size:14px; }
-      .hero-actions { flex-wrap:wrap; }
-      .section-head { align-items:start; flex-direction:column; gap:15px; }
-      .contact { align-items:start; flex-direction:column; }
-    }
-    @media(prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{transition-duration:.01ms!important} }
+    :root{color-scheme:dark;--bg:#040b16;--surface:#081426;--surface2:#0b1b31;--text:#f8f8f8;--muted:#9ba9bb;--subtle:#8293a8;--line:rgba(222,232,245,.14);--red:#e00213;--blue:#00438f;--input:#040b16}
+    @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f6f9;--surface:#fff;--surface2:#e9eef5;--text:#101a29;--muted:#596779;--subtle:#718096;--line:rgba(18,36,59,.15);--red:#d40012;--input:#fff}}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+    main{width:min(520px,calc(100% - 40px));margin:0 auto;padding:clamp(38px,8vh,82px) 0 56px;display:flex;flex-direction:column;align-items:center}
+    .brand-logo{display:block;width:min(250px,62vw);height:auto;object-fit:contain}
+    .brand-word{margin:20px 0 42px;font-size:clamp(25px,5vw,31px);font-weight:600;letter-spacing:.22em;text-transform:lowercase}
+    .login{width:100%;padding:28px;background:var(--surface);border:1px solid var(--line)}
+    .login h1{margin:0 0 7px;font-size:22px;font-weight:600;letter-spacing:-.04em;text-align:center}
+    .login-intro{margin:0 0 24px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+    label{display:block;margin:17px 0 7px;color:var(--subtle);font:10px "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+    input{width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--input);color:var(--text);font:14px Manrope,sans-serif;outline:none;border-radius:0}
+    input:focus{border-color:var(--blue)}
+    .submit{width:100%;margin-top:22px;padding:14px;border:0;background:var(--red);color:#fff;font:10px "DM Mono",monospace;letter-spacing:.13em;text-transform:uppercase;cursor:pointer}
+    .submit:disabled{opacity:.6;cursor:wait}
+    .message{min-height:18px;margin:13px 0 0;color:var(--red);font-size:12px;text-align:center}
+    .public-tools{width:100%;margin-top:52px;text-align:center}
+    .public-tools h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+    .public-tools p{margin:12px 0 0;color:var(--subtle);font:10px "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+    @media(max-width:480px){main{padding-top:42px}.login{padding:24px 20px}.brand-word{margin-bottom:34px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <a class="brand" href="/" aria-label="Benedix home">
-        <img src="/assets/brand/logo-dark-600px.svg" alt="">
-        <span class="wordmark">BENE<span>D</span>IX</span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="#spaces">Spaces</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-        <a class="login-link" id="login-open" href="#login">Sign in</a>
-      </nav>
-    </header>
-    <main>
-      <section class="hero">
-        <div>
-          <div class="eyebrow">A personal digital home · Est. 2026</div>
-          <h1>Independent<br>by <span class="accent">design.</span></h1>
-          <p class="intro">A central place for projects, ideas and the systems behind them. Built to bring different parts of the digital world together — with room for whatever comes next.</p>
-          <div class="hero-actions">
-            <a class="primary-link" href="#spaces">Explore the spaces <span aria-hidden="true">↗</span></a>
-            <a class="subtle-link" href="#about">A little about Benedix</a>
-          </div>
-        </div>
-        <div class="hero-art" aria-label="Benedix lion emblem">
-          <img class="hero-logo" src="/assets/brand/logo-dark-2k.svg" alt="Benedix lion emblem">
-          <span class="hero-note">Clarity · Curiosity · Creation</span>
-        </div>
-      </section>
-      <div class="rule"></div>
-      <section class="spaces" id="spaces">
-        <div class="section-head">
-          <div><div class="eyebrow">The ecosystem</div><h2>Different spaces.<br>One home.</h2></div>
-          <span class="section-meta">01 — 03 / PRIVATE AREAS</span>
-        </div>
-        <div class="grid">
-          <article class="space-card">
-            <div class="card-top"><span>01 / WORKSPACE</span><span class="card-symbol">↗</span></div>
-            <h3>Workspace</h3>
-            <p>A personal environment for tools, projects and everyday workflows.</p>
-            <div class="card-status"><i></i> Private access · In preparation</div>
-          </article>
-          <article class="space-card">
-            <div class="card-top"><span>02 / CONTROL</span><span class="card-symbol">↗</span></div>
-            <h3>Administration</h3>
-            <p>Management interfaces and controls for the services behind Benedix.</p>
-            <div class="card-status"><i></i> Private access · In preparation</div>
-          </article>
-          <article class="space-card">
-            <div class="card-top"><span>03 / LIBRARY</span><span class="card-symbol">↗</span></div>
-            <h3>Files &amp; Library</h3>
-            <p>A structured home for documents, resources and important files.</p>
-            <div class="card-status"><i></i> Private access · In preparation</div>
-          </article>
-        </div>
-      </section>
-      <section class="about" id="about">
-        <div><div class="eyebrow">The idea</div><h2>One foundation.<br>Many directions.</h2></div>
-        <p>Benedix is a personal digital platform — a place to develop ideas, connect useful tools and give independent projects a shared home. The public site is the front door. Dedicated spaces will be available separately and protected with individual access controls.</p>
-      </section>
-      <section class="contact" id="contact">
-        <div><div class="eyebrow">Get in touch</div><h2>Have something in mind?</h2></div>
-        <a class="footer-link" href="mailto:hello@benedix.co">HELLO@BENEDIX.CO ↗</a>
-      </section>
-    </main>
-    <div class="login-overlay" id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title">
-      <section class="login-panel">
-        <button class="login-close" id="login-close" type="button" aria-label="Close sign in">×</button>
-        <div class="eyebrow">Private access</div>
-        <h2 id="login-title">Welcome back.</h2>
-        <p>Sign in to access your Benedix home.</p>
-        <form id="login-form">
-          <label for="login-email">Email address</label>
-          <input id="login-email" name="email" type="email" autocomplete="username" required>
-          <label for="login-password">Password</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-          <button class="login-submit" id="login-submit" type="submit">Sign in</button>
-          <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-    </div>
-    <footer>
-      <span>© <span id="year">2026</span> BENEDIX</span>
-      <span>INDEPENDENT BY DESIGN.</span>
-    </footer>
-  </div>
+  <main>
+    <picture>
+      <source srcset="/assets/brand/logo-light-1.2k.svg" media="(prefers-color-scheme: light)">
+      <img class="brand-logo" src="/assets/brand/logo-dark-2k.svg" alt="Benedix emblem">
+    </picture>
+    <div class="brand-word">benedix</div>
+    <section class="login" aria-labelledby="login-title">
+      <h1 id="login-title">Sign in</h1>
+      <p class="login-intro">Access your personal Benedix space.</p>
+      <form id="login-form">
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="submit" id="login-submit" type="submit">Sign in</button>
+        <p class="message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="public-tools" aria-labelledby="public-tools-title">
+      <h2 id="public-tools-title">Public Tools</h2>
+      <p>Coming soon</p>
+    </section>
+  </main>
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-    const authUrl = "https://auth.benedix.co";
-    const overlay = document.getElementById("login-overlay");
-    const form = document.getElementById("login-form");
-    const message = document.getElementById("login-message");
-    const submit = document.getElementById("login-submit");
-    function openLogin() { overlay.classList.add("open"); document.getElementById("login-email").focus(); }
-    function closeLogin() { overlay.classList.remove("open"); history.replaceState(null, "", location.pathname + location.hash.replace("#login", "")); }
-    document.getElementById("login-open").addEventListener("click", event => { event.preventDefault(); openLogin(); });
-    document.getElementById("login-close").addEventListener("click", closeLogin);
-    overlay.addEventListener("click", event => { if (event.target === overlay) closeLogin(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") closeLogin(); });
-    form.addEventListener("submit", async event => {
-      event.preventDefault(); message.textContent = ""; submit.disabled = true; submit.textContent = "Signing in…";
-      const values = Object.fromEntries(new FormData(form));
-      try {
-        const response = await fetch(authUrl + "/api/login", { method:"POST", credentials:"include", headers:{"content-type":"application/json"}, body:JSON.stringify(values) });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Sign in failed. Please try again.");
-        location.href = "https://home.benedix.co";
-      } catch (error) {
-        message.textContent = error.message || "Could not connect. Please try again.";
-      } finally { submit.disabled = false; submit.textContent = "Sign in"; }
+    const authUrl="https://auth.benedix.co";
+    const form=document.getElementById("login-form");
+    const message=document.getElementById("login-message");
+    const submit=document.getElementById("login-submit");
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();message.textContent="";submit.disabled=true;submit.textContent="Signing in…";
+      const values=Object.fromEntries(new FormData(form));
+      try{
+        const response=await fetch(authUrl+"/api/login",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(values)});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"Sign in failed. Please try again.");
+        location.href="https://home.benedix.co";
+      }catch(error){message.textContent=error.message||"Could not connect. Please try again."}
+      finally{submit.disabled=false;submit.textContent="Sign in"}
     });
-    if (new URLSearchParams(location.search).get("login") === "required") openLogin();
-    fetch(authUrl + "/api/me", { credentials:"include" }).then(response => {
-      if (response.ok) {
-        const link = document.getElementById("login-open");
-        link.textContent = "Open home"; link.href = "https://home.benedix.co";
-      }
-    }).catch(() => {});
+    fetch(authUrl+"/api/me",{credentials:"include"}).then(response=>{
+      if(response.ok){const title=document.getElementById("login-title");title.textContent="You are signed in";submit.textContent="Open home";form.addEventListener("submit",event=>{event.preventDefault();location.href="https://home.benedix.co"},{once:true})}
+    }).catch(()=>{});
   </script>
 </body>
 </html>
