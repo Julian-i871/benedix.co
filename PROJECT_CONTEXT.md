@@ -101,18 +101,19 @@ At the time of verification, no DNS records for the proposed `app`, `admin`, `fi
 
 The following is the proposed technical direction from the implementation planning discussion. Treat it as a recommendation awaiting confirmation where a specific framework or library has not been explicitly approved.
 
-### Monorepo tooling
+### Monorepo tooling — selected for the initial foundation
 - pnpm workspaces for package management.
 - Turborepo for task orchestration and caching.
 - TypeScript for application code.
-- Shared root TypeScript and lint/format configuration.
+- Shared root TypeScript configuration and Prettier configuration.
 
-### Public website
-- Proposed: Astro for the public homepage.
-- Migrate the current plain HTML site incrementally into reusable components.
-- Preserve the existing visual design and brand assets.
-- Keep the site static unless a real dynamic requirement appears.
-- Continue using Cloudflare Pages initially; consider Workers only if deployment/runtime requirements justify it.
+### Public website — selected
+- Astro is the selected framework for the public homepage.
+- Use Astro components and typed TypeScript data for modular page composition.
+- Keep the site statically generated; do not add a server runtime without a concrete requirement.
+- Use CSS custom properties as the initial design-token layer, with automatic light/dark theme selection via `prefers-color-scheme`.
+- Preserve the approved Benedix logo assets and brand palette.
+- Continue using Cloudflare Pages; the production project root must only change after a successful preview deployment.
 
 ### Private applications
 - Proposed: React Router Framework Mode for application interfaces.
@@ -132,9 +133,10 @@ The following is the proposed technical direction from the implementation planni
 - Do not provision database or storage resources merely to complete the initial website.
 
 ### Shared UI
-- Proposed: Tailwind CSS and shadcn/ui, subject to confirmation.
-- A shared `packages/ui` package should own reusable components and design tokens.
-- Support dark and light themes while retaining the established Benedix brand palette.
+- Tailwind CSS and shadcn/ui remain optional proposals; they are not installed in the initial Astro portal.
+- The initial public portal uses a small CSS design-token layer because its component surface is deliberately small.
+- When private applications begin, evaluate a shared `packages/ui` package for reusable components and design tokens.
+- All areas must support light and dark themes while retaining the Benedix brand palette.
 
 ## 7. Proposed target monorepo layout
 
@@ -254,10 +256,26 @@ When continuing this project:
 8. Update this document whenever an architectural decision is explicitly changed or a significant infrastructure state changes.
 9. When implementation is complete, report exactly what changed, which commit/branch was used, what was tested, and what remains outstanding.
 
-## 12. Current next action
+## 12. Current implementation status
 
-The previous static homepage is retained on `main` for rollback, but is being replaced on `feature/portal-rebuild`. The new public site is being implemented in `apps/website` with Astro. The initial monorepo foundation uses pnpm workspaces, Turborepo, and TypeScript. The portal uses a data-driven navigation registry, responsive CSS, system-preference light/dark themes, and the existing approved brand assets. The production Pages configuration has not been changed.
+The previous plain HTML homepage remains on `main` as a rollback point. The rebuild is in `feature/portal-rebuild` and is the active development line. The public website is implemented in `apps/website` using Astro, TypeScript, pnpm workspaces, and Turborepo.
 
-The next task is to validate the Astro build, complete the portal implementation, and prepare a Cloudflare preview deployment. Only after preview verification should the Pages project root/build settings be changed.
+Implemented on the rebuild branch:
+- Astro static-site application scaffold.
+- Reusable `SiteHeader`, `PortalNavigation`, and `SiteFooter` components.
+- Central typed portal registry in `apps/website/src/data/portal.ts`.
+- Responsive portal layout and system-preference light/dark themes.
+- Theme-aware Benedix logo and favicon variants using existing brand assets.
+- Planned destinations are displayed but not clickable until their services are deployed.
+- Basic GitHub Actions workflow for build and Astro type validation.
+
+Not yet verified:
+- A successful GitHub Actions build/typecheck run.
+- Cloudflare Pages preview deployment and asset paths.
+- Final visual QA on iPhone, iPad, desktop, portrait, and landscape.
+
+The production Cloudflare Pages configuration and `main` branch have not been changed. Do not delete the old root homepage or change the production Pages build root until the Astro preview has been built and reviewed successfully.
+
+The next task is to confirm the CI build, correct any build or type errors, then review the preview deployment before production migration.
 
 Before implementing, inspect the current repository again and verify whether any work has been added since this document was last updated.
