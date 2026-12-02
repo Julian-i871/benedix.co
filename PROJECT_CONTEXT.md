@@ -256,6 +256,8 @@ When continuing this project:
 
 ## 12. Current next action
 
-The next recommended task is **Phase 1: establish the monorepo foundation on a development branch**, without changing the production homepage or Cloudflare Pages configuration yet.
+The previous static homepage is retained on `main` for rollback, but is being replaced on `feature/portal-rebuild`. The new public site is being implemented in `apps/website` with Astro. The initial monorepo foundation uses pnpm workspaces, Turborepo, and TypeScript. The portal uses a data-driven navigation registry, responsive CSS, system-preference light/dark themes, and the existing approved brand assets. The production Pages configuration has not been changed.
+
+The next task is to validate the Astro build, complete the portal implementation, and prepare a Cloudflare preview deployment. Only after preview verification should the Pages project root/build settings be changed.
 
 Before implementing, inspect the current repository again and verify whether any work has been added since this document was last updated.
