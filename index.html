@@ -1,192 +1,182 @@
-<!-- Cloudflare Pages deployment pipeline check; no visual effect. -->
-<!-- Path filter retest; no visual effect. -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d10">
-  <meta name="description" content="Benedix — a personal space for projects, ideas and what comes next.">
-  <title>BENEDIX — A place for what's next</title>
+  <meta name="theme-color" content="#040b16">
+  <meta name="description" content="Benedix — a personal digital home for projects, ideas and things in motion.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Benedix — Independent by design">
+  <meta property="og:description" content="A personal digital home for projects, ideas and things in motion.">
+  <meta property="og:image" content="https://benedix.co/assets/brand/logo-dark-2k.svg">
+  <meta name="twitter:card" content="summary">
+  <title>BENEDIX — Independent by design</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0d10;
-      --panel: #11151a;
-      --panel-hover: #171d24;
-      --text: #f1f3f5;
-      --muted: #929ba6;
-      --line: rgba(255,255,255,.1);
-      --accent: #c4f36b;
-      --max: 1120px;
+      --bg: #040b16;
+      --surface: #081426;
+      --surface-2: #0b1b31;
+      --navy: #01162e;
+      --blue: #00438f;
+      --red: #e00213;
+      --white: #f8f8f8;
+      --muted: #9ba9bb;
+      --line: rgba(222,232,245,.13);
+      --max: 1160px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(ellipse at 78% 4%, rgba(196,243,107,.08), transparent 34rem),
-        var(--bg);
-      color: var(--text);
-      font-family: "Manrope", sans-serif;
-      -webkit-font-smoothing: antialiased;
+      margin: 0; min-height: 100vh; color: var(--white);
+      background: radial-gradient(ellipse at 77% 10%, rgba(0,67,143,.23), transparent 38rem),
+                  radial-gradient(ellipse at 15% 75%, rgba(224,2,19,.08), transparent 32rem), var(--bg);
+      font-family: "Manrope", sans-serif; -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .shell { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
-    header {
-      height: 88px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
+    .shell { width: min(var(--max), calc(100% - 56px)); margin: 0 auto; }
+    header { height: 92px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .brand img { width:43px; height:43px; object-fit:contain; border-radius:50%; }
+    .wordmark { font-size:15px; font-weight:800; letter-spacing:.22em; }
+    .wordmark span { color:var(--red); }
+    nav { display:flex; gap:34px; color:var(--muted); font:11px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    nav a:hover, .footer-link:hover { color:var(--white); }
+    .hero { min-height:620px; display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:36px; padding:72px 0 90px; }
+    .eyebrow { display:flex; align-items:center; gap:11px; color:#d7e2ef; font:10px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
+    .eyebrow:before { content:""; width:25px; height:2px; background:var(--red); }
+    h1 { max-width:760px; margin:28px 0 24px; font-size:clamp(58px,8vw,104px); line-height:.96; letter-spacing:-.075em; font-weight:600; }
+    h1 .accent { color:#e00213; }
+    .intro { max-width:520px; color:var(--muted); font-size:16px; line-height:1.9; }
+    .hero-actions { display:flex; gap:14px; align-items:center; margin-top:34px; }
+    .primary-link { display:inline-flex; align-items:center; gap:16px; padding:14px 18px; background:var(--red); color:#fff; font:11px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; transition:transform .2s,background .2s; }
+    .primary-link:hover { transform:translateY(-2px); background:#b90010; }
+    .subtle-link { color:var(--muted); font-size:12px; }
+    .hero-art { display:grid; place-items:center; position:relative; min-height:420px; }
+    .hero-art:before { content:""; position:absolute; width:min(390px,90%); aspect-ratio:1; border:1px solid rgba(0,67,143,.45); border-radius:50%; box-shadow:0 0 90px rgba(0,67,143,.13),inset 0 0 80px rgba(0,67,143,.08); }
+    .hero-art:after { content:""; position:absolute; width:min(300px,70%); aspect-ratio:1; border:1px solid rgba(224,2,19,.22); border-radius:50%; transform:rotate(-28deg) scaleX(1.25); }
+    .hero-logo { position:relative; z-index:1; width:min(330px,78%); aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 22px 45px rgba(0,0,0,.4)); }
+    .hero-note { position:absolute; bottom:6px; color:#71839a; font:9px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
+    .rule { height:1px; background:var(--line); }
+    .spaces { padding:82px 0 105px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; margin-bottom:30px; }
+    h2 { margin:14px 0 0; font-size:clamp(32px,5vw,48px); font-weight:600; letter-spacing:-.06em; }
+    .section-meta { color:#71839a; font:10px "DM Mono",monospace; letter-spacing:.12em; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .space-card { min-height:260px; padding:25px; display:flex; flex-direction:column; background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 70%),var(--surface); border:1px solid var(--line); position:relative; overflow:hidden; }
+    .space-card:before { content:""; position:absolute; top:0; left:0; width:100%; height:2px; background:linear-gradient(90deg,var(--red),var(--blue)); opacity:.9; }
+    .card-top { display:flex; justify-content:space-between; color:#8293a8; font:10px "DM Mono",monospace; letter-spacing:.1em; }
+    .card-symbol { color:var(--red); font-size:18px; }
+    .space-card h3 { margin:auto 0 9px; font-size:23px; font-weight:600; letter-spacing:-.04em; }
+    .space-card p { margin:0; max-width:290px; color:var(--muted); font-size:12px; line-height:1.8; }
+    .card-status { display:flex; align-items:center; gap:8px; margin-top:24px; color:#8fa0b4; font:9px "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .card-status i { width:6px; height:6px; border-radius:50%; background:var(--red); }
+    .about { display:grid; grid-template-columns:1fr 1fr; gap:50px; padding:62px 0 80px; border-top:1px solid var(--line); }
+    .about p { margin:0; max-width:550px; color:var(--muted); font-size:14px; line-height:1.95; }
+    .contact { display:flex; justify-content:space-between; align-items:center; gap:30px; padding:44px 0 58px; border-top:1px solid var(--line); }
+    .contact h2 { font-size:clamp(27px,4vw,40px); }
+    .footer-link { color:var(--muted); font:10px "DM Mono",monospace; letter-spacing:.1em; }
+    footer { min-height:78px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); color:#71839a; font:9px "DM Mono",monospace; letter-spacing:.1em; }
+    @media(max-width:800px) {
+      .hero { grid-template-columns:1fr; padding:90px 0 70px; gap:24px; }
+      .hero-art { min-height:330px; }
+      .hero-logo { width:min(260px,70%); }
+      .hero-art:before { width:300px; }
+      .hero-art:after { width:230px; }
+      .grid { grid-template-columns:1fr; }
+      .space-card { min-height:220px; }
+      .about { grid-template-columns:1fr; gap:18px; }
     }
-    .wordmark { font-size: 15px; font-weight: 800; letter-spacing: .2em; }
-    .wordmark span { color: var(--accent); }
-    nav { display: flex; gap: 32px; color: var(--muted); font-size: 12px; }
-    nav a:hover, .text-link:hover { color: var(--accent); }
-    .eyebrow {
-      display: flex; align-items: center; gap: 10px;
-      color: var(--accent); font: 11px "DM Mono", monospace;
-      letter-spacing: .14em; text-transform: uppercase;
+    @media(max-width:520px) {
+      .shell { width:calc(100% - 36px); }
+      header { height:76px; }
+      .brand img { width:36px; height:36px; }
+      nav { gap:15px; font-size:9px; }
+      .wordmark { font-size:13px; }
+      h1 { font-size:clamp(55px,15vw,78px); }
+      .intro { font-size:14px; }
+      .hero-actions { flex-wrap:wrap; }
+      .section-head { align-items:start; flex-direction:column; gap:15px; }
+      .contact { align-items:start; flex-direction:column; }
     }
-    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
-    .hero { padding: 142px 0 136px; }
-    h1 {
-      max-width: 850px; margin: 28px 0 24px;
-      font-size: clamp(54px, 9vw, 112px); line-height: .98;
-      letter-spacing: -.075em; font-weight: 600;
-    }
-    h1 span { color: var(--accent); }
-    .intro {
-      max-width: 510px; color: var(--muted);
-      font-size: 16px; line-height: 1.9;
-    }
-    .hero-bottom {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-top: 68px; padding-top: 22px; border-top: 1px solid var(--line);
-    }
-    .scroll-note { color: var(--muted); font: 10px "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
-    .status { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; }
-    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(196,243,107,.65); }
-    section { padding: 36px 0 112px; }
-    .section-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 28px; }
-    h2 { margin: 14px 0 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.055em; font-weight: 600; }
-    .section-index { color: var(--muted); font: 11px "DM Mono", monospace; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .card {
-      min-height: 250px; padding: 26px; display: flex; flex-direction: column;
-      background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 75%), var(--panel);
-      border: 1px solid var(--line); transition: background .2s, transform .2s, border-color .2s;
-    }
-    .card:hover { background-color: var(--panel-hover); border-color: rgba(196,243,107,.35); transform: translateY(-3px); }
-    .card-top { display: flex; justify-content: space-between; color: var(--muted); font: 11px "DM Mono", monospace; }
-    .card-icon { color: var(--accent); font-size: 19px; }
-    .card h3 { margin: auto 0 10px; font-size: 22px; letter-spacing: -.04em; font-weight: 600; }
-    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-    .contact {
-      padding: 64px 0 76px; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-between; align-items: end; gap: 30px;
-    }
-    .contact h2 { max-width: 600px; }
-    .text-link { display: inline-flex; gap: 12px; align-items: center; margin-top: 24px; color: var(--accent); font-size: 13px; }
-    footer {
-      min-height: 82px; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-between; align-items: center;
-      color: var(--muted); font: 10px "DM Mono", monospace; letter-spacing: .06em;
-    }
-    @media (max-width: 700px) {
-      .shell { width: min(100% - 36px, var(--max)); }
-      header { height: 72px; }
-      nav { gap: 16px; font-size: 11px; }
-      .hero { padding: 104px 0 92px; }
-      .intro { font-size: 14px; }
-      .hero-bottom { margin-top: 48px; }
-      .grid { grid-template-columns: 1fr; }
-      .card { min-height: 205px; }
-      section { padding-bottom: 80px; }
-      .contact { align-items: start; flex-direction: column; padding: 52px 0 60px; }
-    }
-    @media (max-width: 380px) {
-      nav { gap: 10px; }
-      nav a { font-size: 10px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: .01ms !important; }
-    }
+    @media(prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{transition-duration:.01ms!important} }
   </style>
 </head>
 <body>
   <div class="shell">
     <header>
-      <a class="wordmark" href="#" aria-label="Benedix home">BENE<span>D</span>IX</a>
+      <a class="brand" href="/" aria-label="Benedix home">
+        <img src="/assets/brand/logo-dark-600px.svg" alt="">
+        <span class="wordmark">BENE<span>D</span>IX</span>
+      </a>
       <nav aria-label="Main navigation">
+        <a href="#spaces">Spaces</a>
         <a href="#about">About</a>
-        <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
       </nav>
     </header>
-
     <main>
-      <section class="hero" id="about">
-        <div class="eyebrow">Personal space · Est. 2026</div>
-        <h1>A place for<br>what's <span>next.</span></h1>
-        <p class="intro">
-          A personal corner of the internet for projects, ideas and experiments.
-          A space to build, explore and keep track of what comes next.
-        </p>
-        <div class="hero-bottom">
-          <span class="scroll-note">Scroll to explore&nbsp; ↓</span>
-          <span class="status"><i aria-hidden="true"></i> Independent by design</span>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">A personal digital home · Est. 2026</div>
+          <h1>Independent<br>by <span class="accent">design.</span></h1>
+          <p class="intro">A central place for projects, ideas and the systems behind them. Built to bring different parts of the digital world together — with room for whatever comes next.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#spaces">Explore the spaces <span aria-hidden="true">↗</span></a>
+            <a class="subtle-link" href="#about">A little about Benedix</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Benedix lion emblem">
+          <img class="hero-logo" src="/assets/brand/logo-dark-2k.svg" alt="Benedix lion emblem">
+          <span class="hero-note">Clarity · Curiosity · Creation</span>
         </div>
       </section>
-
-      <section id="projects">
+      <div class="rule"></div>
+      <section class="spaces" id="spaces">
         <div class="section-head">
-          <div>
-            <div class="eyebrow">Selected areas</div>
-            <h2>Things in motion.</h2>
-          </div>
-          <span class="section-index">01 — 03</span>
+          <div><div class="eyebrow">The ecosystem</div><h2>Different spaces.<br>One home.</h2></div>
+          <span class="section-meta">01 — 03 / PRIVATE AREAS</span>
         </div>
         <div class="grid">
-          <a class="card" href="#contact">
-            <div class="card-top"><span>01 / BUILD</span><span class="card-icon">↗</span></div>
-            <h3>Projects</h3>
-            <p>Digital products, technical experiments and things brought from idea to reality.</p>
-          </a>
-          <a class="card" href="#contact">
-            <div class="card-top"><span>02 / EXPLORE</span><span class="card-icon">↗</span></div>
-            <h3>Ideas</h3>
-            <p>Notes, concepts and questions worth exploring further.</p>
-          </a>
-          <a class="card" href="mailto:hello@benedix.co">
-            <div class="card-top"><span>03 / CONNECT</span><span class="card-icon">↗</span></div>
-            <h3>Contact</h3>
-            <p>Have a question, an idea or something worth discussing? Get in touch.</p>
-          </a>
+          <article class="space-card">
+            <div class="card-top"><span>01 / WORKSPACE</span><span class="card-symbol">↗</span></div>
+            <h3>Workspace</h3>
+            <p>A personal environment for tools, projects and everyday workflows.</p>
+            <div class="card-status"><i></i> Private access · In preparation</div>
+          </article>
+          <article class="space-card">
+            <div class="card-top"><span>02 / CONTROL</span><span class="card-symbol">↗</span></div>
+            <h3>Administration</h3>
+            <p>Management interfaces and controls for the services behind Benedix.</p>
+            <div class="card-status"><i></i> Private access · In preparation</div>
+          </article>
+          <article class="space-card">
+            <div class="card-top"><span>03 / LIBRARY</span><span class="card-symbol">↗</span></div>
+            <h3>Files &amp; Library</h3>
+            <p>A structured home for documents, resources and important files.</p>
+            <div class="card-status"><i></i> Private access · In preparation</div>
+          </article>
         </div>
       </section>
-
+      <section class="about" id="about">
+        <div><div class="eyebrow">The idea</div><h2>One foundation.<br>Many directions.</h2></div>
+        <p>Benedix is a personal digital platform — a place to develop ideas, connect useful tools and give independent projects a shared home. The public site is the front door. Dedicated spaces will be available separately and protected with individual access controls.</p>
+      </section>
       <section class="contact" id="contact">
-        <div>
-          <div class="eyebrow">Get in touch</div>
-          <h2>Good things start with a conversation.</h2>
-        </div>
-        <a class="text-link" href="mailto:hello@benedix.co">hello@benedix.co <span>↗</span></a>
+        <div><div class="eyebrow">Get in touch</div><h2>Have something in mind?</h2></div>
+        <a class="footer-link" href="mailto:hello@benedix.co">HELLO@BENEDIX.CO ↗</a>
       </section>
     </main>
-
     <footer>
       <span>© <span id="year">2026</span> BENEDIX</span>
-      <span>BUILT WITH INTENTION.</span>
+      <span>INDEPENDENT BY DESIGN.</span>
     </footer>
   </div>
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
