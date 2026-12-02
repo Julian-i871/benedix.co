@@ -71,15 +71,20 @@ async function handleApi(request: Request, env: Env) {
   const cors = { "access-control-allow-origin": request.headers.get("Origin") || "https://benedix.co", "access-control-allow-credentials": "true", "vary": "Origin" };
   if (url.pathname === "/api/bootstrap" && request.method === "POST") {
     if (!env.ADMIN_BOOTSTRAP_TOKEN || request.headers.get("X-Bootstrap-Token") !== env.ADMIN_BOOTSTRAP_TOKEN) return json({ error: "Forbidden" }, 403, cors);
-    const existing = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
-    if (existing) return json({ error: "Admin already initialized" }, 409, cors);
+    const existing = await env.DB.prepare("SELECT id, password_hash FROM users WHERE role = 'admin' LIMIT 1").first<any>();
+    if (existing?.password_hash) return json({ error: "Admin already initialized" }, 409, cors);
     const body = await request.json() as { password?: string };
     if (!body.password || body.password.length < 14) return json({ error: "Password must contain at least 14 characters" }, 400, cors);
     const now = Math.floor(Date.now() / 1000);
     const id = crypto.randomUUID();
     const passwordHash = await hashPassword(body.password);
-    await env.DB.prepare("INSERT INTO users (id,email,password_hash,role,status,created_at,updated_at) VALUES (?, ?, ?, 'admin', 'active', ?, ?)")
-      .bind(id, "admin@benedix.co", passwordHash, now, now).run();
+    if (existing) {
+      await env.DB.prepare("UPDATE users SET password_hash = ?, status = 'active', updated_at = ? WHERE id = ?")
+        .bind(passwordHash, now, existing.id).run();
+    } else {
+      await env.DB.prepare("INSERT INTO users (id,email,password_hash,role,status,created_at,updated_at) VALUES (?, ?, ?, 'admin', 'active', ?, ?)")
+        .bind(id, "admin@benedix.co", passwordHash, now, now).run();
+    }
     return json({ ok: true, email: "admin@benedix.co" }, 201, cors);
   }
   if (url.pathname === "/api/login" && request.method === "POST") {
