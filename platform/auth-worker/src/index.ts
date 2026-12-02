@@ -39,9 +39,14 @@ function cookie(token: string, maxAge: number) {
 function getCookie(request: Request, name: string) {
   return request.headers.get("Cookie")?.split(";").map((v) => v.trim()).find((v) => v.startsWith(name + "="))?.slice(name.length + 1);
 }
+const ALLOWED_ORIGINS = new Set([
+  "https://benedix.co",
+  "https://home.benedix.co",
+  "https://auth.benedix.co",
+]);
 function validOrigin(request: Request) {
   const origin = request.headers.get("Origin");
-  return !origin || origin === "https://benedix.co" || origin === "https://home.benedix.co";
+  return !origin || ALLOWED_ORIGINS.has(origin);
 }
 async function currentUser(request: Request, env: Env) {
   const token = getCookie(request, COOKIE);
@@ -64,11 +69,23 @@ function page(title: string, body: string) {
 }
 async function handleApi(request: Request, env: Env) {
   const url = new URL(request.url);
-  if (request.method === "OPTIONS") {
-    return new Response(null, { headers: { "access-control-allow-origin": "https://benedix.co", "access-control-allow-credentials": "true", "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,x-bootstrap-token", "vary": "Origin" } });
-  }
+  const origin = request.headers.get("Origin");
   if (!validOrigin(request)) return json({ error: "Origin not allowed" }, 403);
-  const cors = { "access-control-allow-origin": request.headers.get("Origin") || "https://benedix.co", "access-control-allow-credentials": "true", "vary": "Origin" };
+  if (request.method === "OPTIONS") {
+    if (!origin || !ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+    return new Response(null, { headers: {
+      "access-control-allow-origin": origin,
+      "access-control-allow-credentials": "true",
+      "access-control-allow-methods": "GET,POST,OPTIONS",
+      "access-control-allow-headers": "content-type,x-bootstrap-token",
+      "access-control-max-age": "600",
+      "vary": "Origin",
+    } });
+  }
+  if (request.method === "POST" && url.pathname !== "/api/bootstrap" && !origin) {
+    return json({ error: "Origin required" }, 403);
+  }
+  const cors = { "access-control-allow-origin": origin || "https://benedix.co", "access-control-allow-credentials": "true", "vary": "Origin" };
   if (url.pathname === "/api/bootstrap" && request.method === "POST") {
     if (!env.ADMIN_BOOTSTRAP_TOKEN || request.headers.get("X-Bootstrap-Token") !== env.ADMIN_BOOTSTRAP_TOKEN) return json({ error: "Forbidden" }, 403, cors);
     const existing = await env.DB.prepare("SELECT id, password_hash FROM users WHERE role = 'admin' LIMIT 1").first<any>();
