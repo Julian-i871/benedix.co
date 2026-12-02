@@ -71,6 +71,39 @@ function page(title: string, body: string, sectionLabel = "Home") {
   .app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.app-card{min-height:150px;padding:21px 22px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;position:relative;transition:transform .18s,border-color .18s,background .2s;box-shadow:0 8px 26px var(--shadow)}.app-card:hover{transform:translateY(-2px);border-color:rgba(224,2,19,.6)}.app-icon{width:34px;height:34px;display:grid;place-items:center;background:var(--surface2);color:var(--red);font-size:17px;margin-bottom:18px}.app-name{font-size:15px;font-weight:700;letter-spacing:-.02em}.app-description{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.65}.app-status{margin-top:auto;padding-top:18px;color:var(--subtle);font:9px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
   .admin-tools{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(280px,.9fr);gap:14px}.admin-panel{padding:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 26px var(--shadow)}.admin-panel h3{margin:0;font-size:17px;letter-spacing:-.03em}.admin-panel>p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.7}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.field label{display:block;margin:0 0 7px;color:var(--subtle);font:10px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase}.field input{width:100%;padding:12px 13px;border:1px solid var(--line);background:var(--input);color:var(--text);font:13px Manrope,sans-serif;outline:none}.field input:focus{border-color:var(--blue)}button.primary{grid-column:1/-1;justify-self:start;padding:12px 17px;background:var(--red);color:white;border:0;font:10px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}button.primary:hover{filter:brightness(.9)}button:disabled{opacity:.55;cursor:wait}.message{min-height:18px;margin:12px 0 0!important;color:var(--red)!important;font-size:12px!important}.user-list{margin:17px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}.user-list li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.user-role{color:var(--subtle);font:9px "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase}.footer{margin:0 clamp(22px,5vw,76px);padding:22px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--subtle);font:9px "DM Mono",monospace;letter-spacing:.1em}
   @media(max-width:760px){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tools{grid-template-columns:1fr}.section{margin-top:44px}}@media(max-width:520px){header{height:70px}.meta{display:none}.theme-toggle,.signout{padding:9px 10px}.app-grid{grid-template-columns:1fr}.app-card{min-height:130px}.form-grid{grid-template-columns:1fr}.footer{gap:12px;flex-wrap:wrap}}
+  
+  /* Benedix Fiori-inspired visual layer */
+  body{font-family:"72","72full",Arial,Helvetica,sans-serif}
+  header{height:76px}
+  .brand{font-family:"72","72full",Arial,Helvetica,sans-serif;letter-spacing:.12em}
+  .page-context{font:12px "72","72full",Arial,Helvetica,sans-serif;letter-spacing:.04em;text-transform:none}
+  .meta,.eyebrow,.section-kicker,.tool-label,.app-status,.field label,.user-role,.footer{font-family:"72","72full",Arial,Helvetica,sans-serif;letter-spacing:.04em;text-transform:none}
+  main{padding-top:clamp(34px,5vw,64px)}
+  h1{font-size:clamp(32px,4vw,44px);line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:14px 0 10px}
+  .eyebrow:before{width:18px;height:3px;border-radius:3px}
+  .section{margin-top:46px}
+  .section-head{padding-bottom:12px;margin-bottom:18px}
+  .section-title{font-size:22px;letter-spacing:-.015em;font-weight:600}
+  .section-kicker{font-size:12px}
+  .app-grid{gap:16px}
+  .app-card{min-height:164px;padding:20px;border-radius:12px;border:1px solid var(--line);box-shadow:0 2px 8px var(--shadow);background:var(--surface);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .app-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--shadow);border-color:var(--blue)}
+  .app-icon{width:40px;height:40px;border-radius:10px;margin-bottom:16px;font-size:19px}
+  .app-name{font-size:16px;font-weight:600;letter-spacing:0}
+  .app-description{font-size:13px;line-height:1.5}
+  .app-status{font-size:11px;padding-top:14px}
+  .admin-panel{border-radius:12px;padding:24px;box-shadow:0 2px 8px var(--shadow)}
+  .admin-panel h3{font-size:18px;letter-spacing:0}
+  .field label{font-size:12px}
+  .field input{border-radius:8px;padding:12px 14px;font:14px "72","72full",Arial,Helvetica,sans-serif}
+  .field input:focus{outline:2px solid color-mix(in srgb,var(--blue) 30%,transparent);outline-offset:0}
+  button.primary{border-radius:8px;padding:12px 18px;font:14px "72","72full",Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none}
+  .signout{border-radius:8px;padding:9px 15px;font:14px "72","72full",Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none}
+  .user-list li{font-size:14px}
+  .user-role{font-size:12px}
+  .footer{font-size:11px}
+  @media(max-width:520px){header{height:70px}.app-card{min-height:145px}.section{margin-top:38px}}
+
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style></head><body><header><div class="brand-wrap"><a class="brand" href="https://home.benedix.co" aria-label="Benedix home"><picture><source srcset="https://benedix.co/assets/brand/logo-light-600px.svg" media="(prefers-color-scheme: light)"><img class="brand-logo" src="https://benedix.co/assets/brand/logo-dark-600px.svg" alt=""></picture><span class="brand-word">BENE<span>D</span>IX</span></a><span class="page-context">${sectionLabel}</span></div><div class="header-actions"><button class="signout" id="logout" type="button">Sign out</button></div></header><main>${body}</main><footer class="footer"><span>© ${new Date().getFullYear()} BENEDIX</span><span>INDEPENDENT BY DESIGN.</span></footer><script>document.getElementById("logout")?.addEventListener("click",async()=>{try{await fetch("https://auth.benedix.co/api/logout",{method:"POST",credentials:"include"})}finally{location.href="https://benedix.co"}})</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
