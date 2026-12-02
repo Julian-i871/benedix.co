@@ -270,10 +270,18 @@ Before implementing, inspect the current repository again and verify whether any
 
 ## 15. Platform shell modularization progress (2026-12-02)
 
-A feature branch `feature/platform-shell-modularization` has been created from the current `main` commit. The first refactoring milestone is committed on that branch only:
-- Shared HTML shell and CSS extracted from the Worker entrypoint into `platform/auth-worker/src/ui/page.ts`.
-- Home, User Creation, and User Overview view rendering extracted into `platform/auth-worker/src/ui/views.ts`.
-- Worker entrypoint delegates to those view modules; request routing, authentication, session validation, API handling, and admin authorization remain in `platform/auth-worker/src/index.ts`.
-- `apps/platform/README.md` documents the intermediate migration boundary and next steps.
+Feature branch: `feature/platform-shell-modularization`; pull request: [#4](https://github.com/Julian-i871/benedix.co/pull/4). All changes remain on the feature branch.
 
-This is an intermediate modularization step, not yet a fully independent platform app. The UI modules remain inside the existing Worker project for reliable module resolution. No production Worker, Pages deployment, DNS, D1 data, secrets, or email configuration has been changed. Do not merge or deploy until a reproducible build and preview validation are available.
+Completed on this branch:
+- Shared HTML shell and CSS moved to `apps/platform/src/ui/page.ts`.
+- Home, User Creation, and User Overview view rendering moved to `apps/platform/src/ui/views.ts`.
+- The Worker entrypoint imports the platform UI from the app source boundary. Request routing, authentication, session validation, API handling, and admin authorization remain in `platform/auth-worker/src/index.ts`.
+- Worker TypeScript configuration includes the platform app source.
+- Added Worker package scripts, strict TypeScript configuration, five focused view tests, and GitHub Actions CI for type-checking, tests, and Wrangler dry-run builds.
+- `apps/platform/README.md` documents the current source/deployment boundary and next steps.
+
+Validation: the latest feature-branch CI run completed successfully for dependency installation, TypeScript type-check, tests, and Wrangler dry-run build.
+
+This is a source-level application boundary, not yet a separately deployed platform service. The existing Worker bundles the platform UI to preserve server-side session checks and admin authorization. No production Worker, Pages deployment, DNS, D1 data, secrets, or email configuration has been changed.
+
+Next: create an isolated preview runtime with a separate test database, preview-only host/origin configuration, and no access to production identity data. Validate sign-in, session handling, admin-only routes, user creation/listing, light/dark mode, and sign-out there. Do not merge or deploy this branch to production until that preview validation is complete.
