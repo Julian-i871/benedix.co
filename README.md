@@ -2,6 +2,12 @@
 
 A lightweight, responsive personal landing page built with plain HTML and CSS. No framework, package manager or build step is required for the public homepage.
 
+## Project context
+
+**Start here:** [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md)
+
+This document is the portable source of truth for Benedix.co's vision, confirmed architecture decisions, current GitHub and Cloudflare state, proposed technical direction, security requirements, and implementation roadmap. Read it before making changes.
+
 ## Repository structure
 
 - `index.html` — public homepage at `benedix.co`
@@ -10,7 +16,9 @@ A lightweight, responsive personal landing page built with plain HTML and CSS. N
 - `apps/app/` — placeholder for the private application area
 - `apps/admin/` — placeholder for the private administration area
 - `apps/files/` — placeholder for the private documents/files area
-- `README.md` — project and deployment notes
+- `assets/brand/` — approved Benedix brand assets
+- `PROJECT_CONTEXT.md` — portable project brief and technical source of truth
+- `README.md` — repository and deployment notes
 
 ## Domain architecture
 
@@ -25,15 +33,7 @@ The subdomain names are proposed placeholders and can be changed before provisio
 
 The existing `benedix-co` Pages project remains connected to this repository's `main` branch and deploys from the repository root (`/`). This serves the public homepage.
 
-Each private area is designed to become a separate Pages project connected to the same GitHub repository, using its own root directory:
-
-| Pages project | Root directory | Custom hostname |
-|---|---|---|
-| `benedix-app` | `apps/app` | `app.benedix.co` |
-| `benedix-admin` | `apps/admin` | `admin.benedix.co` |
-| `benedix-files` | `apps/files` | `files.benedix.co` |
-
-See [platform architecture](platform/README.md) for the security and provisioning sequence.
+The longer-term monorepo plan is to migrate the homepage into an application directory while preserving the existing production deployment. Do not change the Pages root/output configuration until a preview deployment has been verified. See [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) for the implementation sequence.
 
 ## Cloudflare Access
 
@@ -41,7 +41,7 @@ The private hostnames must each be protected by a Cloudflare Access self-hosted 
 
 Also protect or disable alternate origin hostnames (including each Pages `.pages.dev` hostname) to prevent bypassing the custom-domain Access gate. Do not treat unlinked or obscure URLs as access control.
 
-Cloudflare DNS records and Access applications are not provisioned by the repository scaffold yet. They require confirmation of the final subdomain names and the email identities permitted to sign in.
+Cloudflare DNS records and Access applications for the planned subdomains are not provisioned by the repository scaffold yet. They require confirmation of the final subdomain names and the identities permitted to sign in.
 
 ## Before launch
 
@@ -53,4 +53,4 @@ Cloudflare DNS records and Access applications are not provisioned by the reposi
 
 ## Local preview
 
-Open `index.html` directly in a browser. There is no build step for the public homepage.
+Open `index.html` directly in a browser. There is no build step for the current public homepage.
