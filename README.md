@@ -1,56 +1,77 @@
 # Benedix.co
 
-A lightweight, responsive personal landing page built with plain HTML and CSS. No framework, package manager or build step is required for the public homepage.
+Benedix.co is the public entry point to a modular personal digital ecosystem. The repository is a pnpm/Turborepo monorepo. The public portal is built with Astro and deployed as a static site on Cloudflare Pages.
 
-## Project context
+## Start here
 
-**Start here:** [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md)
-
-This document is the portable source of truth for Benedix.co's vision, confirmed architecture decisions, current GitHub and Cloudflare state, proposed technical direction, security requirements, and implementation roadmap. Read it before making changes.
+Read [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) before making architectural or infrastructure changes. It is the portable source of truth for product intent, architecture, security requirements, and current deployment state.
 
 ## Repository structure
 
-- `index.html` — public homepage at `benedix.co`
-- `_headers` — security-related HTTP response headers for Cloudflare Pages
-- `platform/README.md` — Cloudflare, DNS, Access and deployment architecture
-- `apps/app/` — placeholder for the private application area
-- `apps/admin/` — placeholder for the private administration area
-- `apps/files/` — placeholder for the private documents/files area
-- `assets/brand/` — approved Benedix brand assets
-- `PROJECT_CONTEXT.md` — portable project brief and technical source of truth
-- `README.md` — repository and deployment notes
+```text
+.
+├── apps/
+│   └── website/                 # Public Astro portal
+│       └── src/
+│           ├── components/      # Header, portal navigation, footer
+│           ├── data/            # Data-driven portal destinations
+│           ├── pages/           # Astro routes
+│           └── styles/          # Global design tokens and responsive styles
+├── assets/
+│   └── brand/                   # Approved Benedix logos and icons
+├── platform/                    # Cloudflare and domain architecture notes
+├── packages/                    # Shared packages added when needed
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+└── PROJECT_CONTEXT.md
+```
 
-## Domain architecture
+## Technology
 
-- `benedix.co` — public homepage, no login.
-- `app.benedix.co` — planned private application area.
-- `admin.benedix.co` — planned private administration area.
-- `files.benedix.co` — planned private files area.
+- Astro for the static public website.
+- TypeScript for typed application data and future application code.
+- pnpm workspaces for monorepo package management.
+- Turborepo for build orchestration and caching.
+- Cloudflare Pages for static hosting.
 
-The subdomain names are proposed placeholders and can be changed before provisioning.
+Tailwind CSS and shadcn/ui remain optional proposals for future shared application UI. The initial portal uses a small token-based CSS layer because its requirements are intentionally simple. Do not add framework dependencies without a concrete use case.
 
-## Cloudflare Pages
+## Local development
 
-The existing `benedix-co` Pages project remains connected to this repository's `main` branch and deploys from the repository root (`/`). This serves the public homepage.
+Requirements: Node.js 22 or later and pnpm 10.
 
-The longer-term monorepo plan is to migrate the homepage into an application directory while preserving the existing production deployment. Do not change the Pages root/output configuration until a preview deployment has been verified. See [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) for the implementation sequence.
+```bash
+pnpm install
+pnpm --filter @benedix/website dev
+```
 
-## Cloudflare Access
+Build and validate:
 
-The private hostnames must each be protected by a Cloudflare Access self-hosted application with an explicit allow policy. The public apex domain `benedix.co` must remain outside the protected applications.
+```bash
+pnpm build
+pnpm --filter @benedix/website typecheck
+pnpm format:check
+```
 
-Also protect or disable alternate origin hostnames (including each Pages `.pages.dev` hostname) to prevent bypassing the custom-domain Access gate. Do not treat unlinked or obscure URLs as access control.
+The Astro site is in `apps/website`. Its static output is generated in `apps/website/dist`.
 
-Cloudflare DNS records and Access applications for the planned subdomains are not provisioned by the repository scaffold yet. They require confirmation of the final subdomain names and the identities permitted to sign in.
+## Portal destinations
 
-## Before launch
+Destinations are configured in `apps/website/src/data/portal.ts`. Add an entry there to extend the portal. Set its status to `available` only after the destination has been deployed and its access controls have been tested. Planned destinations are rendered as non-interactive items to avoid links to unprovisioned hostnames.
 
-- Confirm that `hello@benedix.co` exists or change the email address in `index.html`.
-- Replace placeholder copy with final personal information.
-- Implement each private application before enabling its production hostname.
-- Configure and test Cloudflare Access, including the Pages origin hostname.
-- Test the site on mobile and desktop.
+Current proposed destinations:
 
-## Local preview
+- `app.benedix.co` — Workspace
+- `admin.benedix.co` — Administration
+- `files.benedix.co` — Files & Library
 
-Open `index.html` directly in a browser. There is no build step for the current public homepage.
+## Themes and responsive behavior
+
+The public portal follows the operating system's `prefers-color-scheme` setting. Theme colors are defined as CSS custom properties in `apps/website/src/styles/global.css`. The layout adapts to narrow screens, tablet/desktop widths, landscape orientation, and reduced-motion preferences.
+
+## Cloudflare deployment
+
+The production Pages project currently serves the repository root from `main`. The Astro migration is developed on `feature/portal-rebuild`. Do not change the production Pages root directory until a preview build has succeeded and the deployment settings have been checked. The intended Astro build output directory is `apps/website/dist`.
+
+Private subdomains must be protected by Cloudflare Access with explicit allow policies. The public apex domain must remain public. Protect or disable alternate `.pages.dev` origins so they cannot bypass access controls.
