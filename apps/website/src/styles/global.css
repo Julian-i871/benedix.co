@@ -90,11 +90,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .settings-title { color: var(--light-text); font-weight: 700; }
 main { flex: 1; display: grid; place-items: center; padding-block: 56px; }
 .portal { width: min(100%, 510px); }
-.intro { text-align: center; margin-bottom: 34px; }
-.emblem-picture { display: block; width: 76px; height: 76px; margin: 0 auto 22px; line-height: 0; }
-.emblem { display: block; width: 100%; height: 100%; object-fit: contain; }
-h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
-.intro p { margin: 10px 0 0; color: var(--light-muted); font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .portal-list { display: grid; gap: 10px; }
 .portal-link {
   min-height: 76px;
@@ -139,7 +135,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   .settings summary:hover { color: var(--dark-text); }
   .settings-panel { background: var(--dark-surface); border-color: var(--dark-line); color: var(--dark-muted); box-shadow: 0 12px 32px rgba(0,0,0,.28); }
   .settings-title { color: var(--dark-text); }
-  .intro p, .portal-index, .portal-host, .portal-arrow, .portal-status, .footer { color: var(--dark-muted); }
+  .portal-index, .portal-host, .portal-arrow, .portal-status, .footer { color: var(--dark-muted); }
   .portal-link { background: var(--dark-surface); border-color: var(--dark-line); }
   .portal-link:where(a):hover, .portal-link:where(a):focus-visible { border-color: rgba(0, 100, 200, .65); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
   .footer { border-color: var(--dark-line); }
@@ -148,16 +144,12 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   .page-shell { width: min(100% - 36px, 510px); }
   .topbar { min-height: 70px; }
   main { padding-block: 36px; }
-  .emblem-picture { width: 64px; height: 64px; margin-bottom: 18px; }
-  .intro { margin-bottom: 26px; }
   .portal-link { min-height: 70px; padding: 12px 14px; }
   .portal-status { font-size: 8px; }
   .footer { min-height: 58px; font-size: 8px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   main { padding-block: 24px; }
-  .emblem-picture { width: 48px; height: 48px; margin-bottom: 12px; }
-  .intro { margin-bottom: 18px; }
   .portal-list { gap: 7px; }
   .portal-link { min-height: 58px; }
 }
