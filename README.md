@@ -1,39 +1,56 @@
 # Benedix.co
 
-A lightweight, responsive personal landing page built with plain HTML and CSS. No framework, package manager or build step is required.
+A lightweight, responsive personal landing page built with plain HTML and CSS. No framework, package manager or build step is required for the public homepage.
 
-## Project structure
+## Repository structure
 
-- `index.html` — the website
+- `index.html` — public homepage at `benedix.co`
 - `_headers` — security-related HTTP response headers for Cloudflare Pages
+- `platform/README.md` — Cloudflare, DNS, Access and deployment architecture
+- `apps/app/` — placeholder for the private application area
+- `apps/admin/` — placeholder for the private administration area
+- `apps/files/` — placeholder for the private documents/files area
 - `README.md` — project and deployment notes
 
-## Deploy with Cloudflare Pages
+## Domain architecture
 
-1. Open the Cloudflare dashboard.
-2. Go to **Workers & Pages** and choose **Create application**.
-3. Select **Pages** and connect the GitHub account containing this repository.
-4. Select the `benedix.co` repository and the `main` production branch.
-5. Choose **None** as the framework preset.
-6. Leave the build command empty.
-7. Set the build output directory to `/` (the repository root).
-8. Deploy.
+- `benedix.co` — public homepage, no login.
+- `app.benedix.co` — planned private application area.
+- `admin.benedix.co` — planned private administration area.
+- `files.benedix.co` — planned private files area.
 
-After the first deployment, open the Pages project settings and add `benedix.co` as a custom domain. Cloudflare will guide you through the required DNS configuration.
+The subdomain names are proposed placeholders and can be changed before provisioning.
 
-## Continuous deployment
+## Cloudflare Pages
 
-The Cloudflare Pages project is connected to this GitHub repository. Commits pushed to the `main` branch are intended to trigger a new production deployment automatically. Pull requests and other branches can generate preview deployments, depending on the Pages branch settings.
+The existing `benedix-co` Pages project remains connected to this repository's `main` branch and deploys from the repository root (`/`). This serves the public homepage.
 
-Because this site is plain HTML and CSS, no build command is needed; the repository root is the output directory.
+Each private area is designed to become a separate Pages project connected to the same GitHub repository, using its own root directory:
+
+| Pages project | Root directory | Custom hostname |
+|---|---|---|
+| `benedix-app` | `apps/app` | `app.benedix.co` |
+| `benedix-admin` | `apps/admin` | `admin.benedix.co` |
+| `benedix-files` | `apps/files` | `files.benedix.co` |
+
+See [platform architecture](platform/README.md) for the security and provisioning sequence.
+
+## Cloudflare Access
+
+The private hostnames must each be protected by a Cloudflare Access self-hosted application with an explicit allow policy. The public apex domain `benedix.co` must remain outside the protected applications.
+
+Also protect or disable alternate origin hostnames (including each Pages `.pages.dev` hostname) to prevent bypassing the custom-domain Access gate. Do not treat unlinked or obscure URLs as access control.
+
+Cloudflare DNS records and Access applications are not provisioned by the repository scaffold yet. They require confirmation of the final subdomain names and the email identities permitted to sign in.
 
 ## Before launch
 
 - Confirm that `hello@benedix.co` exists or change the email address in `index.html`.
-- Replace the placeholder copy with final personal information.
-- Add project-specific links when those pages are ready.
+- Replace placeholder copy with final personal information.
+- Implement each private application before enabling its production hostname.
+- Configure and test Cloudflare Access, including the Pages origin hostname.
 - Test the site on mobile and desktop.
 
 ## Local preview
 
-Open `index.html` directly in a browser. There is no build step.
+Open `index.html` directly in a browser. There is no build step for the public homepage.
