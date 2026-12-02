@@ -1,8 +1,12 @@
 import { page } from "../../../apps/platform/src/ui/page";
-import { renderHomePage, renderUserCreationPage, renderUserOverviewPage } from "../../../apps/platform/src/ui/views";
+import { renderHomePage, renderUserCreationPage, renderUserOverviewPage, renderPreviewLoginPage } from "../../../apps/platform/src/ui/views";
 interface Env {
   DB: D1Database;
   ADMIN_BOOTSTRAP_TOKEN: string;
+  PREVIEW_MODE?: string;
+  COOKIE_DOMAIN?: string;
+  ALLOWED_ORIGINS?: string;
+  PUBLIC_HOME_URL?: string;
 }
 
 const COOKIE = "benedix_session";
@@ -35,21 +39,14 @@ async function verifyPassword(password: string, stored: string) {
   if (scheme !== "pbkdf2-sha256" || !salt || !expected) return false;
   return (await hashPassword(password, salt)).split("$")[2] === expected;
 }
-function cookie(token: string, maxAge: number) {
-  return `${COOKIE}=${token}; Domain=.benedix.co; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+function cookie(token: string, maxAge: number, domain?: string) {
+  return `${COOKIE}=${token};${domain ? ` Domain=${domain};` : ""} Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 function getCookie(request: Request, name: string) {
   return request.headers.get("Cookie")?.split(";").map((v) => v.trim()).find((v) => v.startsWith(name + "="))?.slice(name.length + 1);
 }
-const ALLOWED_ORIGINS = new Set([
-  "https://benedix.co",
-  "https://home.benedix.co",
-  "https://auth.benedix.co",
-]);
-function validOrigin(request: Request) {
-  const origin = request.headers.get("Origin");
-  return !origin || ALLOWED_ORIGINS.has(origin);
-}
+function allowedOrigins(env: Env) { return new Set((env.ALLOWED_ORIGINS || "https://benedix.co,https://home.benedix.co,https://auth.benedix.co").split(",").map((v) => v.trim()).filter(Boolean)); }
+function validOrigin(request: Request, env: Env) { const origin = request.headers.get("Origin"); return !origin || allowedOrigins(env).has(origin); }
 async function currentUser(request: Request, env: Env) {
   const token = getCookie(request, COOKIE);
   if (!token) return null;
@@ -66,9 +63,9 @@ async function currentUser(request: Request, env: Env) {
 async function handleApi(request: Request, env: Env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
-  if (!validOrigin(request)) return json({ error: "Origin not allowed" }, 403);
+  if (!validOrigin(request, env)) return json({ error: "Origin not allowed" }, 403);
   if (request.method === "OPTIONS") {
-    if (!origin || !ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+    if (!origin || !allowedOrigins(env).has(origin)) return new Response(null, { status: 403 });
     return new Response(null, { headers: {
       "access-control-allow-origin": origin,
       "access-control-allow-credentials": "true",
@@ -81,7 +78,7 @@ async function handleApi(request: Request, env: Env) {
   if (request.method === "POST" && url.pathname !== "/api/bootstrap" && !origin) {
     return json({ error: "Origin required" }, 403);
   }
-  const cors = { "access-control-allow-origin": origin || "https://benedix.co", "access-control-allow-credentials": "true", "vary": "Origin" };
+  const cors = { "access-control-allow-origin": origin || env.PUBLIC_HOME_URL || "https://benedix.co", "access-control-allow-credentials": "true", "vary": "Origin" };
   if (url.pathname === "/api/bootstrap" && request.method === "POST") {
     if (!env.ADMIN_BOOTSTRAP_TOKEN || request.headers.get("X-Bootstrap-Token") !== env.ADMIN_BOOTSTRAP_TOKEN) return json({ error: "Forbidden" }, 403, cors);
     const existing = await env.DB.prepare("SELECT id, password_hash FROM users WHERE role = 'admin' LIMIT 1").first<any>();
@@ -111,12 +108,12 @@ async function handleApi(request: Request, env: Env) {
     const expires = now + SESSION_DAYS * 86400;
     await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES (?, ?, ?, ?, ?, ?)")
       .bind(crypto.randomUUID(), user.id, await digest(token), expires, now, now).run();
-    return json({ ok: true, user: { email: user.email, role: user.role } }, 200, { ...cors, "set-cookie": cookie(token, SESSION_DAYS * 86400) });
+    return json({ ok: true, user: { email: user.email, role: user.role } }, 200, { ...cors, "set-cookie": cookie(token, SESSION_DAYS * 86400, env.COOKIE_DOMAIN) });
   }
   if (url.pathname === "/api/logout" && request.method === "POST") {
     const token = getCookie(request, COOKIE);
     if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await digest(token)).run();
-    return json({ ok: true }, 200, { ...cors, "set-cookie": cookie("", 0) });
+    return json({ ok: true }, 200, { ...cors, "set-cookie": cookie("", 0, env.COOKIE_DOMAIN) });
   }
   if (url.pathname === "/api/me" && request.method === "GET") {
     const user = await currentUser(request, env);
@@ -146,7 +143,7 @@ async function handleApi(request: Request, env: Env) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.hostname === "auth.benedix.co" && url.pathname === "/setup" && request.method === "GET") {
+    if ((url.hostname === "auth.benedix.co" || env.PREVIEW_MODE === "true") && url.pathname === "/setup" && request.method === "GET") {
       return page("Administrator setup", `<div class="muted">BENEDIX · INITIAL SETUP</div>
         <h1>Activate administrator</h1>
         <p>This one-time setup activates <strong>admin@benedix.co</strong>. Choose a unique password of at least 14 characters. Do not reuse a password from another service.</p>
@@ -177,16 +174,16 @@ export default {
         </script>`);
     }
     if (url.pathname.startsWith("/api/")) return handleApi(request, env);
-    if (url.hostname === "home.benedix.co") {
+    if (url.hostname === "home.benedix.co" || env.PREVIEW_MODE === "true") {
       const user = await currentUser(request, env);
-      if (!user) return Response.redirect("https://benedix.co/?login=required", 302);
+      if (!user) return env.PREVIEW_MODE === "true" ? renderPreviewLoginPage({ apiBase: "", logoutRedirect: "/" }) : Response.redirect("https://benedix.co/?login=required", 302);
       const path = url.pathname.replace(/\/$/, "") || "/";
       if (path === "/admin-user-creation" || path === "/admin-user-overview") {
         if (user.role !== "admin") return Response.redirect("https://home.benedix.co/", 302);
-        if (path === "/admin-user-creation") return renderUserCreationPage();
-        return renderUserOverviewPage();
+        if (path === "/admin-user-creation") return renderUserCreationPage({ apiBase: "", logoutRedirect: "/" });
+        return renderUserOverviewPage({ apiBase: "", logoutRedirect: "/" });
       }
-      return renderHomePage(user);
+      return renderHomePage(user, { apiBase: "", logoutRedirect: "/" });
     }
     return json({ service: "Benedix authentication service", status: "ok" });
   },
