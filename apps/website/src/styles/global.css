@@ -26,7 +26,7 @@
 html { min-width: 320px; min-height: 100%; }
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   background: var(--light-bg);
   color: var(--light-text);
@@ -49,6 +49,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
 }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand picture { display: block; line-height: 0; }
 .brand img { display: block; width: 38px; height: 38px; object-fit: contain; }
 .brand span {
   font-size: 13px;
@@ -89,7 +90,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 main { flex: 1; display: grid; place-items: center; padding-block: 56px; }
 .portal { width: min(100%, 510px); }
 .intro { text-align: center; margin-bottom: 34px; }
-.emblem { display: block; width: 76px; height: 76px; object-fit: contain; margin: 0 auto 22px; }
+.emblem-picture { display: block; width: 76px; height: 76px; margin: 0 auto 22px; line-height: 0; }
+.emblem { display: block; width: 100%; height: 100%; object-fit: contain; }
 h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
 .intro p { margin: 10px 0 0; color: var(--light-muted); font-size: 14px; }
 .portal-list { display: grid; gap: 10px; }
@@ -110,6 +112,8 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   box-shadow: 0 8px 22px rgba(10, 25, 45, .06);
   outline: none;
 }
+.portal-link.is-planned { cursor: default; }
+.portal-status { color: var(--light-muted); font: 9px "DM Mono", monospace; letter-spacing: .04em; white-space: nowrap; }
 .portal-index { color: var(--light-muted); font: 11px "DM Mono", monospace; }
 .portal-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .portal-name { font-size: 14px; font-weight: 650; }
@@ -143,14 +147,15 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spa
   .page-shell { width: min(100% - 36px, 510px); }
   .topbar { min-height: 70px; }
   main { padding-block: 36px; }
-  .emblem { width: 64px; height: 64px; margin-bottom: 18px; }
+  .emblem-picture { width: 64px; height: 64px; margin-bottom: 18px; }
   .intro { margin-bottom: 26px; }
   .portal-link { min-height: 70px; padding: 12px 14px; }
+  .portal-status { font-size: 8px; }
   .footer { min-height: 58px; font-size: 8px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   main { padding-block: 24px; }
-  .emblem { width: 48px; height: 48px; margin-bottom: 12px; }
+  .emblem-picture { width: 48px; height: 48px; margin-bottom: 12px; }
   .intro { margin-bottom: 18px; }
   .portal-list { gap: 7px; }
   .portal-link { min-height: 58px; }
