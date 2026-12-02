@@ -8,10 +8,8 @@ Authentication Worker for `auth.benedix.co` and `home.benedix.co`.
 - D1 binding: `DB` → `benedix-platform-auth`
 - Custom domains: `auth.benedix.co`, `home.benedix.co`
 - Database schema: applied; reserved admin row: `admin@benedix.co`
-- `ADMIN_BOOTSTRAP_TOKEN`: **not configured yet**
-- The Worker is deployed, but admin initialization and end-to-end login verification are still pending.
-
-The production website on the `main` branch has not been changed. The sign-in UI is currently on `feature/central-auth-home`.
+- `ADMIN_BOOTSTRAP_TOKEN`: configured as a Cloudflare Worker secret
+- The administrator was initialized successfully. Production login and logout have been verified by the site owner. The private home dashboard and account-management interface are being refined on a feature branch; do not deploy those changes until reviewed.
 
 ## Initialize the administrator
 
@@ -45,9 +43,10 @@ The Wrangler configuration binds the existing D1 database as `DB`. Do not recrea
 
 ## Security and behavior
 
-- Passwords are hashed with PBKDF2-SHA256 (310,000 iterations).
+- Passwords are hashed with PBKDF2-SHA256 (100,000 iterations).
 - Random session tokens are stored only as SHA-256 hashes.
 - Session cookies are Secure, HttpOnly, SameSite=Lax and scoped to `.benedix.co`.
 - Public registration is disabled.
 - Only an authenticated administrator can create `@benedix.co` user accounts.
-- The login and home interfaces are not considered production-verified until the first end-to-end test is complete.
+- All current user-facing interfaces are English-only. German localization and a language switch are planned for a later phase.
+- The current private home page is a protected Worker-served interface with Personal and Family spaces. These are placeholders, not yet functional application areas.

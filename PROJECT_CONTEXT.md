@@ -21,7 +21,13 @@ The product should be:
 
 The public brand direction currently uses a dark navy/blue foundation, white typography, and red accents. Existing approved brand assets are in `assets/brand/`. Preserve these assets unless a design change is explicitly requested.
 
-## 2. Confirmed architecture decisions
+## 2. Product language and localization
+
+**Current language: English across the entire product.** All public pages, private dashboards, authentication screens, labels, messages, documentation intended for users, and newly added interface copy must be written in English. Do not add mixed-language UI.
+
+**Future requirement:** add a language switch between English and German. This is intentionally deferred. Until localization is implemented, English is the sole supported interface language. When implemented, use a consistent translation mechanism rather than duplicating pages, and persist the user's language preference where appropriate.
+
+## 3. Confirmed architecture decisions
 
 These are the decisions explicitly established for the project:
 
@@ -37,7 +43,7 @@ These are the decisions explicitly established for the project:
 
 Do not silently replace these decisions. If a change seems beneficial, explain the trade-offs and ask before treating it as approved.
 
-## 3. Product and domain model
+## 4. Product and domain model
 
 The following subdomains are the current working proposal, not yet all provisioned or necessarily final:
 
@@ -53,7 +59,7 @@ The homepage should explain the ecosystem and provide a clear selection/navigati
 
 The names and boundaries can be revisited before creating production DNS records or Cloudflare applications.
 
-## 4. Current GitHub repository
+## 5. Current GitHub repository
 
 Repository: `https://github.com/Julian-i871/benedix.co`  
 Default branch: `main`  
@@ -73,7 +79,7 @@ The current homepage is a responsive single-page site with hero, ecosystem cards
 
 Do not delete or overwrite the existing homepage, brand assets, or placeholders as part of a migration without first checking their current state and preserving the working production deployment.
 
-## 5. Current Cloudflare state (verified 2026-12-02)
+## 6. Current Cloudflare state (verified 2026-12-02)
 
 Cloudflare account has an active zone for `benedix.co`.
 
@@ -97,7 +103,7 @@ At the time of verification, no DNS records for the proposed `app`, `admin`, `fi
 
 **Important deployment constraint:** the existing Pages project currently builds from the repository root. If the monorepo is reorganized, update the Pages build configuration deliberately and test a preview deployment before changing production. Do not move the homepage into a subdirectory without updating the Pages root/output settings.
 
-## 6. Recommended implementation direction (proposals, not all approved)
+## 7. Recommended implementation direction (proposals, not all approved)
 
 The following is the proposed technical direction from the implementation planning discussion. Treat it as a recommendation awaiting confirmation where a specific framework or library has not been explicitly approved.
 
@@ -136,7 +142,7 @@ The following is the proposed technical direction from the implementation planni
 - A shared `packages/ui` package should own reusable components and design tokens.
 - Support dark and light themes while retaining the established Benedix brand palette.
 
-## 7. Proposed target monorepo layout
+## 8. Proposed target monorepo layout
 
 This is the intended direction, not the current repository structure. Migrate in small, verifiable steps.
 
@@ -172,7 +178,7 @@ benedix.co/
 
 Do not create empty, non-functional application packages just to match this diagram. Add each app/package when its implementation begins.
 
-## 8. Deployment and Git workflow
+## 9. Deployment and Git workflow
 
 Recommended workflow:
 1. Create a feature branch for a focused change.
@@ -186,7 +192,7 @@ The existing `main` branch and live deployment must remain stable during initial
 
 For monorepo efficiency, configure path-aware CI/deployments later so a change to one app does not unnecessarily rebuild or deploy unrelated applications.
 
-## 9. Security and access requirements
+## 10. Security and access requirements
 
 - The public apex domain `benedix.co` must remain publicly accessible.
 - Every private application hostname must have its own deliberate Cloudflare Access application and explicit allow policy (or a carefully designed equivalent policy).
@@ -196,7 +202,7 @@ For monorepo efficiency, configure path-aware CI/deployments later so a change t
 - Keep API tokens, secrets, credentials, and private user data out of Git.
 - Apply authorization checks on backend resources as well as at the edge; Cloudflare Access alone does not replace application-level authorization where data/API permissions require it.
 
-## 10. Implementation roadmap
+## 11. Implementation roadmap
 
 Work in this order:
 
@@ -241,7 +247,7 @@ Work in this order:
 - Reuse shared packages and backend services.
 - Apply separate access policies and test permissions.
 
-## 11. Working principles for AI assistants and developers
+## 12. Working principles for AI assistants and developers
 
 When continuing this project:
 1. Read this document and the current repository state before changing anything.
@@ -254,7 +260,7 @@ When continuing this project:
 8. Update this document whenever an architectural decision is explicitly changed or a significant infrastructure state changes.
 9. When implementation is complete, report exactly what changed, which commit/branch was used, what was tested, and what remains outstanding.
 
-## 12. Current next action
+## 13. Current next action
 
 The next recommended task is **Phase 1: establish the monorepo foundation on a development branch**, without changing the production homepage or Cloudflare Pages configuration yet.
 
