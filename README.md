@@ -21,6 +21,12 @@ A lightweight, responsive personal landing page built with plain HTML and CSS. N
 
 After the first deployment, open the Pages project settings and add `benedix.co` as a custom domain. Cloudflare will guide you through the required DNS configuration.
 
+## Continuous deployment
+
+The Cloudflare Pages project is connected to this GitHub repository. Commits pushed to the `main` branch are intended to trigger a new production deployment automatically. Pull requests and other branches can generate preview deployments, depending on the Pages branch settings.
+
+Because this site is plain HTML and CSS, no build command is needed; the repository root is the output directory.
+
 ## Before launch
 
 - Confirm that `hello@benedix.co` exists or change the email address in `index.html`.
