@@ -49,7 +49,7 @@ The following subdomains are the current working proposal, not yet all provision
 | `files.benedix.co` | Documents and file library | Planned |
 | `api.benedix.co` | Shared API/backend endpoint | Possible future addition |
 
-The homepage should explain the ecosystem and provide a clear selection/navigation point for the different areas. Private areas should not be advertised as operational until they are implemented and access-protected.
+The public homepage is intentionally minimal: approved Benedix logo, a central destination-selection list, and a settings control. Do not add marketing copy, a hero section, or decorative content unless explicitly requested. Private areas must remain visibly planned and non-clickable until implemented and access-protected.
 
 The names and boundaries can be revisited before creating production DNS records or Cloudflare applications.
 
@@ -59,25 +59,13 @@ Repository: `https://github.com/Julian-i871/benedix.co`
 Default branch: `main`  
 Visibility: public
 
-The repository currently contains:
-- `index.html`: existing public homepage, implemented in plain HTML/CSS with a small inline script.
-- `_headers`: Cloudflare Pages response headers.
-- `assets/brand/`: approved logo variants, favicon, and Apple touch icon.
-- `apps/app/`: placeholder application area.
-- `apps/admin/`: placeholder administration area.
-- `apps/files/`: placeholder files area.
-- `platform/README.md`: initial Cloudflare/domain/access architecture notes.
-- `README.md`: repository overview and deployment notes.
-
-The current homepage is a responsive single-page site with hero, ecosystem cards, about, and contact sections. It uses the Benedix dark navy, blue, white, and red visual palette. It is not yet a component-based framework application.
-
-Do not delete or overwrite the existing homepage, brand assets, or placeholders as part of a migration without first checking their current state and preserving the working production deployment.
+The rebuild branch now contains the Astro app in `apps/website`, the pnpm/Turborepo workspace configuration, the approved `assets/brand/` files, GitHub Actions validation, and this project context. The legacy root `index.html` and `_headers` are still retained on the branch as well as on `main`; Astro deploys from its own `apps/website/dist` output. The production branch remains the rollback point.
 
 ## 5. Current Cloudflare state (verified 2026-12-02)
 
 Cloudflare account has an active zone for `benedix.co`.
 
-### Existing Pages project
+### Existing production Pages project
 
 | Setting | Current value |
 |---|---|
@@ -90,6 +78,20 @@ Cloudflare account has an active zone for `benedix.co`.
 | Build command | Empty (static site) |
 | Output directory | `/` |
 | Latest checked deployment | Successful |
+
+### Separate Astro preview Pages project
+
+| Setting | Current value |
+|---|---|
+| Pages project | `benedix-portal-preview` |
+| Pages hostname | `benedix-portal-preview.pages.dev` |
+| GitHub repository | `Julian-i871/benedix.co` |
+| Production branch | `feature/portal-rebuild` |
+| Root directory | `apps/website` |
+| Build command | `pnpm install --no-frozen-lockfile && pnpm build` |
+| Output directory | `dist` |
+| Latest checked deployment | Successful; deployment `10d83bfe` |
+| Preview URL | `https://10d83bfe.benedix-portal-preview.pages.dev` |
 
 The apex DNS record is a proxied CNAME to `benedix-co.pages.dev`.
 
@@ -176,13 +178,12 @@ Do not create empty, non-functional application packages just to match this diag
 
 ## 8. Deployment and Git workflow
 
-Recommended workflow:
-1. Create a feature branch for a focused change.
-2. Open a pull request into `develop` (once that branch is established).
-3. Run formatting, linting, type checks, tests, and production builds.
-4. Use Cloudflare preview deployments to validate changes.
-5. Merge approved work into `main`.
-6. Deploy production from `main`.
+Current migration workflow:
+1. Make focused changes on `feature/portal-rebuild`.
+2. Keep the legacy production project on `main` unchanged.
+3. Validate with GitHub Actions and the separate `benedix-portal-preview` Pages project.
+4. Review visual behavior on mobile, tablet, and desktop in both color schemes.
+5. Only after approval, change the production Pages build configuration and merge the rebuild into `main`.
 
 The existing `main` branch and live deployment must remain stable during initial setup. Establish branch protection and CI gradually; do not assume these are already configured.
 
@@ -217,9 +218,9 @@ Work in this order:
 - [x] Add a typed, data-driven registry for portal destinations.
 - [x] Implement system-preference light/dark themes and responsive layouts.
 - [x] Use the approved Benedix brand assets.
-- [ ] Validate the production build and type checks.
-- [ ] Review the site on mobile, tablet, and desktop in both orientations.
-- [ ] Test a Cloudflare preview deployment.
+- [x] Validate the production build and type checks through GitHub Actions (run 12 succeeded on 2026-12-02).
+- [ ] Review the site on mobile, tablet, and desktop in both orientations and both color schemes.
+- [x] Deploy the Astro app to a separate Cloudflare Pages preview project (deployment `10d83bfe` succeeded on 2026-12-02).
 
 ### Phase 3 — Move the Pages build to the monorepo app
 - Update the existing `benedix-co` Pages project to build from the website app.
@@ -263,7 +264,7 @@ When continuing this project:
 
 ## 12. Current implementation status
 
-The previous plain HTML homepage remains on `main` as a rollback point. The rebuild is in `feature/portal-rebuild` and is the active development line. The public website is implemented in `apps/website` using Astro, TypeScript, pnpm workspaces, and Turborepo.
+The previous plain HTML homepage remains on `main` as the production rollback point. The rebuild is in `feature/portal-rebuild` and is the active development line, with draft PR #1 targeting `main`. The public website is implemented in `apps/website` using Astro, TypeScript, pnpm workspaces, and Turborepo. A separate Cloudflare Pages project `benedix-portal-preview` deploys this branch from `apps/website` to `dist`; the production Pages project `benedix-co` and the `benedix.co` domain remain unchanged.
 
 Implemented on the rebuild branch:
 - Astro static-site application scaffold.
@@ -272,13 +273,15 @@ Implemented on the rebuild branch:
 - Responsive portal layout and system-preference light/dark themes.
 - Theme-aware Benedix logo and favicon variants using existing brand assets.
 - Planned destinations are displayed but not clickable until their services are deployed.
-- Basic GitHub Actions workflow for build and Astro type validation.
+- GitHub Actions workflow for build and Astro type validation; run 12 completed successfully on 2026-12-02.
+- Separate Cloudflare Pages preview project configured for `apps/website`.
+- Successful Cloudflare Astro build and deployment `10d83bfe`; its deployment manifest confirms `/index.html`, the generated CSS, and all expected `/brand/*` assets were published.
 
 Not yet verified:
-- A successful GitHub Actions build/typecheck run.
-- Cloudflare Pages preview deployment and asset paths.
-- Final visual QA on iPhone, iPad, desktop, portrait, and landscape.
+- Visual QA in an actual browser on iPhone, iPad, and desktop, including light/dark modes and portrait/landscape.
+- A committed `pnpm-lock.yaml` for reproducible frozen installs.
+- Final production migration; `benedix.co` still serves the existing `main` branch deployment.
 
 The production Cloudflare Pages configuration and `main` branch have not been changed. Do not delete the old root homepage or change the production Pages build root until the Astro preview has been built and reviewed successfully.
 
-The immediate next task is to obtain a successful CI build and Astro typecheck, fix any reported issues, then conduct responsive visual QA and a Cloudflare preview deployment before production migration.
+The immediate next task is visual QA of `https://10d83bfe.benedix-portal-preview.pages.dev` across mobile/tablet/desktop and light/dark modes. Do not change the production Pages project or merge PR #1 until visual QA and the lockfile work are complete.
