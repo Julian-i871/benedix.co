@@ -1,4 +1,7 @@
 ---
+import SiteHeader from "../components/SiteHeader.astro";
+import PortalNavigation from "../components/PortalNavigation.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import { portalEntries } from "../data/portal";
 import "../styles/global.css";
 
@@ -9,62 +12,31 @@ const title = "Benedix";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#040b16" />
     <meta name="description" content="Benedix — a central entry point to the digital workspace." />
-    <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#040b16" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/brand/logo-light-600px.svg" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Benedix home">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="/brand/logo-light-600px.svg" /><img src="/brand/logo-dark-600px.svg" alt="" width="38" height="38" /></picture>
-          <span>BENEDIX</span>
-        </a>
-        <details class="settings">
-          <summary aria-label="Settings" title="Settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-              <path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" />
-            </svg>
-          </summary>
-          <div class="settings-panel" role="status">
-            <span class="settings-title">Appearance</span>
-            <span>Follows your device settings</span>
-          </div>
-        </details>
-      </header>
-
+      <SiteHeader />
       <main>
         <section class="portal" aria-labelledby="portal-title">
           <div class="intro">
-            <picture class="emblem-picture"><source media="(prefers-color-scheme: dark)" srcset="/brand/logo-light-600px.svg" /><img class="emblem" src="/brand/logo-dark-600px.svg" alt="" /></picture>
+            <picture class="emblem-picture">
+              <source media="(prefers-color-scheme: dark)" srcset="/brand/logo-light-600px.svg" />
+              <img class="emblem" src="/brand/logo-dark-600px.svg" alt="" width="76" height="76" />
+            </picture>
             <h1 id="portal-title">Welcome.</h1>
             <p>Select your destination.</p>
           </div>
-
-          <nav class="portal-list" aria-label="Benedix areas">
-            {portalEntries.map((entry, index) => (
-              <a class="portal-link" href={entry.href} data-status={entry.status}>
-                <span class="portal-index">{String(index + 1).padStart(2, "0")}</span>
-                <span class="portal-copy">
-                  <span class="portal-name">{entry.name}</span>
-                  <span class="portal-host">{entry.hostname}</span>
-                </span>
-                <svg class="portal-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17 17 7M7 7h10v10" />
-                </svg>
-              </a>
-            ))}
-          </nav>
+          <PortalNavigation entries={portalEntries} />
         </section>
       </main>
-
-      <footer class="footer">
-        <span>© {new Date().getFullYear()} BENEDIX</span>
-        <span>Independent by design.</span>
-      </footer>
+      <SiteFooter />
     </div>
   </body>
 </html>
