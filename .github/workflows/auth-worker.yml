@@ -37,3 +37,12 @@ jobs:
         run: npm test
       - name: Build Worker bundle (dry run)
         run: npm run build
+      - name: Build isolated preview bundle
+        run: npx wrangler deploy --dry-run --outdir=dist-preview --config wrangler.preview.toml
+      - name: Upload preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: benedix-platform-preview-bundle
+          path: platform/auth-worker/dist-preview/
+          if-no-files-found: error
+          retention-days: 3
