@@ -1,0 +1,16 @@
+name = "benedix-platform-preview"
+main = "src/index.ts"
+compatibility_date = "2026-12-02"
+workers_dev = true
+preview_urls = false
+
+[vars]
+PREVIEW_MODE = "true"
+ALLOWED_ORIGINS = "https://benedix-platform-preview.julian-benedix.workers.dev"
+PUBLIC_HOME_URL = "https://benedix-platform-preview.julian-benedix.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "benedix-platform-preview"
+database_id = "97181880-50a4-434e-90c3-274f8f6e2ed4"
+migrations_dir = "migrations"
