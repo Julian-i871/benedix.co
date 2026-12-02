@@ -75,7 +75,7 @@ function page(title: string, body: string) {
   </style></head><body><header><a class="brand" href="https://benedix.co">BENE<span>D</span>IX</a><div class="header-actions"><span class="meta">PRIVATE PLATFORM</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme"><span id="theme-icon">☼</span><span id="theme-label">Light mode</span></button><button class="signout" id="logout" type="button">Sign out</button></div></header><main>${body}</main><footer class="footer"><span>© ${new Date().getFullYear()} BENEDIX</span><span>INDEPENDENT BY DESIGN.</span></footer><script>
   const root=document.documentElement,themeButton=document.getElementById("theme-toggle"),themeLabel=document.getElementById("theme-label"),themeIcon=document.getElementById("theme-icon");
   function updateThemeControl(){const light=root.dataset.theme==="light";themeLabel.textContent=light?"Dark mode":"Light mode";themeIcon.textContent=light?"☾":"☼";themeButton.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");}
-  updateThemeControl();themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="light"?"dark":"light";root.dataset.theme=next;try{localStorage.setItem("benedix-theme",next)}catch(e){}updateThemeControl();});
+  if(themeButton){updateThemeControl();themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="light"?"dark":"light";root.dataset.theme=next;try{localStorage.setItem("benedix-theme",next)}catch(e){}updateThemeControl();});}
   </script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 async function handleApi(request: Request, env: Env) {
