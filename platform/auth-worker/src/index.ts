@@ -1,5 +1,5 @@
-import { page } from "./ui/page";
-import { renderHomePage, renderUserCreationPage, renderUserOverviewPage } from "./ui/views";
+import { page } from "../../../apps/platform/src/ui/page";
+import { renderHomePage, renderUserCreationPage, renderUserOverviewPage } from "../../../apps/platform/src/ui/views";
 interface Env {
   DB: D1Database;
   ADMIN_BOOTSTRAP_TOKEN: string;
