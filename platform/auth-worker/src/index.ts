@@ -3,7 +3,7 @@ interface Env {
   ADMIN_BOOTSTRAP_TOKEN: string;
 }
 
-const COOKIE = "__Host-benedix_session";
+const COOKIE = "benedix_session";
 const SESSION_DAYS = 14;
 const encoder = new TextEncoder();
 
