@@ -1,6 +1,8 @@
 interface Env {
   DB: D1Database;
   ADMIN_BOOTSTRAP_TOKEN: string;
+  MCP_ACCESS_CLIENT_ID: string;
+  MCP_ACCESS_CLIENT_SECRET: string;
 }
 
 const COOKIE = "benedix_session";
@@ -168,8 +170,15 @@ async function handleApi(request: Request, env: Env) {
     if (!user || user.role !== "admin") return json({ error: "Forbidden" }, 403, cors);
 
     try {
+      if (!env.MCP_ACCESS_CLIENT_ID || !env.MCP_ACCESS_CLIENT_SECRET) {
+        return json({ error: "MCP health-check credentials are not configured" }, 503, cors);
+      }
       const response = await fetch("https://mcp-shared-intelligence.benedix.co/health", {
-        headers: { "accept": "application/json" },
+        headers: {
+          "accept": "application/json",
+          "CF-Access-Client-Id": env.MCP_ACCESS_CLIENT_ID,
+          "CF-Access-Client-Secret": env.MCP_ACCESS_CLIENT_SECRET,
+        },
         signal: AbortSignal.timeout(8000),
       });
       const data = await response.json() as { service?: string; status?: string; checks?: { database?: string }; timestamp?: string };
