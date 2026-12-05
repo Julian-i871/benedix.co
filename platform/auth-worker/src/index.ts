@@ -163,6 +163,36 @@ async function handleApi(request: Request, env: Env) {
     if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await digest(token)).run();
     return json({ ok: true }, 200, { ...cors, "set-cookie": cookie("", 0) });
   }
+  if (url.pathname === "/api/mcp-health" && request.method === "GET") {
+    const user = await currentUser(request, env);
+    if (!user || user.role !== "admin") return json({ error: "Forbidden" }, 403, cors);
+
+    try {
+      const response = await fetch("https://mcp-shared-intelligence.benedix.co/health", {
+        headers: { "accept": "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+      const data = await response.json() as { service?: string; status?: string; checks?: { database?: string }; timestamp?: string };
+      return json({
+        reachable: response.ok,
+        http_status: response.status,
+        service: data.service ?? "Benedix Shared Intelligence",
+        status: data.status ?? "unknown",
+        checks: data.checks ?? {},
+        checked_at: new Date().toISOString(),
+        server_timestamp: data.timestamp ?? null,
+      }, 200, cors);
+    } catch {
+      return json({
+        reachable: false,
+        http_status: null,
+        service: "Benedix Shared Intelligence",
+        status: "offline",
+        checks: {},
+        checked_at: new Date().toISOString(),
+      }, 200, cors);
+    }
+  }
   if (url.pathname === "/api/me" && request.method === "GET") {
     const user = await currentUser(request, env);
     return user ? json({ authenticated: true, user: { email: user.email, role: user.role } }, 200, cors) : json({ authenticated: false }, 401, cors);
@@ -229,8 +259,16 @@ export default {
       const safeName = displayName.replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char] || char));
       const safeEmail = user.email.replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char] || char));
       const path = url.pathname.replace(/\/$/, "") || "/";
-      if (path === "/admin-user-creation" || path === "/admin-user-overview") {
+      if (path === "/admin-user-creation" || path === "/admin-user-overview" || path === "/admin-system-status") {
         if (user.role !== "admin") return Response.redirect("https://home.benedix.co/", 302);
+        if (path === "/admin-system-status") {
+          return page("System Status", `<section class="welcome"><div class="eyebrow">Administrator access</div><h1>System <span class="welcome-name">Status.</span></h1><p class="welcome-sub">Live health monitoring for Benedix Shared Intelligence and its database.</p></section><section class="admin-panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 id="mcp-status-title">Benedix MCP Server</h3><p id="mcp-status-description">Checking service availability…</p></div><span id="mcp-status-badge" class="user-role">Checking</span></div><ul class="user-list"><li><span>Worker endpoint</span><span id="mcp-worker-status" class="user-role">Checking</span></li><li><span>D1 database</span><span id="mcp-db-status" class="user-role">Checking</span></li><li><span>Last checked</span><span id="mcp-checked-at" class="user-role">—</span></li></ul><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px"><button class="primary" id="mcp-refresh" type="button">Refresh status</button><a class="signout" href="https://mcp-shared-intelligence.benedix.co/health" target="_blank" rel="noopener noreferrer">Open health endpoint</a></div><p id="mcp-status-error" class="message" role="status" aria-live="polite"></p></section><script>
+          const badge=document.getElementById("mcp-status-badge"),description=document.getElementById("mcp-status-description"),worker=document.getElementById("mcp-worker-status"),database=document.getElementById("mcp-db-status"),checked=document.getElementById("mcp-checked-at"),error=document.getElementById("mcp-status-error"),refresh=document.getElementById("mcp-refresh");
+          const label=value=>value==="ok"?"Operational":value==="error"?"Error":value==="offline"?"Offline":"Unknown";
+          async function checkStatus(){refresh.disabled=true;description.textContent="Checking service availability…";error.textContent="";try{const response=await fetch("https://auth.benedix.co/api/mcp-health",{credentials:"include",cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Status check failed");badge.textContent=data.status==="ok"?"Operational":data.status==="degraded"?"Degraded":"Offline";worker.textContent=data.reachable?"Reachable":"Unreachable";database.textContent=label(data.checks?.database);checked.textContent=new Date(data.checked_at).toLocaleString();description.textContent=data.status==="ok"?"All monitored components are operational.":data.status==="degraded"?"The service is reachable, but a component needs attention.":"The MCP service could not be reached.";badge.style.color=data.status==="ok"?"#8fcf62":"#e66b72";}catch(e){badge.textContent="Error";badge.style.color="#e66b72";worker.textContent="Unknown";database.textContent="Unknown";description.textContent="Unable to retrieve service status.";error.textContent=e.message||"Status check failed."}finally{refresh.disabled=false}}
+          refresh.addEventListener("click",checkStatus);checkStatus();setInterval(checkStatus,30000);
+        </script>`, "System Status");
+        }
         if (path === "/admin-user-creation") {
           return page("User Creation", `<section class="welcome"><div class="eyebrow">Administrator access</div><h1>Create <span class="welcome-name">User.</span></h1><p class="welcome-sub">Create a new Benedix account. Only @benedix.co email addresses are accepted.</p></section><section class="admin-panel"><form id="create"><div class="form-grid"><div class="field"><label for="new-email">Email address</label><input id="new-email" name="email" type="email" placeholder="name@benedix.co" required></div><div class="field"><label for="new-password">Temporary password</label><input id="new-password" name="password" type="password" minlength="14" autocomplete="new-password" placeholder="At least 14 characters" required></div><button class="primary" id="create-button" type="submit">Create account</button></div></form><p id="result" class="message" role="status" aria-live="polite"></p></section><script>
           async function createUser(body){const r=await fetch("https://auth.benedix.co/api/users",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d}
@@ -243,7 +281,7 @@ export default {
           loadUsers();
         </script>`, "User Overview");
       }
-      const adminPanel = user.role === "admin" ? `<section class="section" aria-labelledby="admin-title"><div class="section-head"><h2 class="section-title" id="admin-title">Admin Tools</h2><span class="section-kicker">ADMINISTRATOR ACCESS</span></div><div class="app-grid"><a class="app-card" href="/admin-user-creation"><span class="app-icon">＋</span><span class="app-name">Create User</span><span class="app-description">Create a new Benedix account.</span></a><a class="app-card" href="/admin-user-overview"><span class="app-icon">▤</span><span class="app-name">User Overview</span><span class="app-description">View all registered platform accounts.</span></a></div></section>` : "";
+      const adminPanel = user.role === "admin" ? `<section class="section" aria-labelledby="admin-title"><div class="section-head"><h2 class="section-title" id="admin-title">Admin Tools</h2><span class="section-kicker">ADMINISTRATOR ACCESS</span></div><div class="app-grid"><a class="app-card" href="/admin-user-creation"><span class="app-icon">＋</span><span class="app-name">Create User</span><span class="app-description">Create a new Benedix account.</span></a><a class="app-card" href="/admin-user-overview"><span class="app-icon">▤</span><span class="app-name">User Overview</span><span class="app-description">View all registered platform accounts.</span></a><a class="app-card" href="/admin-system-status"><span class="app-icon">◉</span><span class="app-name">System Status</span><span class="app-description">Monitor MCP server and database availability.</span></a></div></section>` : "";
       return page("Home", `<section class="welcome"><div class="eyebrow">Your digital home</div><h1>Welcome, <span class="welcome-name">${safeName}.</span></h1><p class="welcome-sub">${safeEmail}</p></section>${adminPanel}<section class="section" aria-labelledby="personal-title"><div class="section-head"><h2 class="section-title" id="personal-title">Personal Apps</h2><span class="section-kicker">YOUR PRIVATE SPACE</span></div><div class="app-grid"><a class="app-card" href="#" aria-disabled="true"><span class="app-icon">◈</span><span class="app-name">Personal Dashboard</span><span class="app-description">Your personal overview and everyday workspace.</span><span class="app-status">Coming soon</span></a><a class="app-card" href="#" aria-disabled="true"><span class="app-icon">▤</span><span class="app-name">Files</span><span class="app-description">Your documents and personal file library.</span><span class="app-status">Coming soon</span></a><a class="app-card" href="#" aria-disabled="true"><span class="app-icon">✧</span><span class="app-name">Projects</span><span class="app-description">A central place for your ideas and ongoing work.</span><span class="app-status">Coming soon</span></a></div></section><section class="section" aria-labelledby="family-title"><div class="section-head"><h2 class="section-title" id="family-title">Family Apps</h2><span class="section-kicker">SHARED SPACE</span></div><div class="app-grid"><a class="app-card" href="#" aria-disabled="true"><span class="app-icon">⌂</span><span class="app-name">Family Dashboard</span><span class="app-description">Shared family information and useful shortcuts.</span><span class="app-status">Coming soon</span></a><a class="app-card" href="#" aria-disabled="true"><span class="app-icon">▧</span><span class="app-name">Family Files</span><span class="app-description">Shared documents and resources.</span><span class="app-status">Coming soon</span></a></div></section><script>
       async function api(path,body){const r=await fetch("https://auth.benedix.co"+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d}
       const form=document.getElementById("create");if(form){const list=document.getElementById("users"),result=document.getElementById("result"),userError=document.getElementById("user-error"),button=document.getElementById("create-button");const load=async()=>{try{const d=await api("/api/users");list.replaceChildren();for(const u of d.users||[]){const li=document.createElement("li"),email=document.createElement("span"),role=document.createElement("span");email.textContent=u.email;role.className="user-role";role.textContent=u.role+" · "+u.status;li.append(email,role);list.append(li)}}catch(e){userError.textContent=e.message}};load();form.onsubmit=async e=>{e.preventDefault();button.disabled=true;result.textContent="Creating account…";try{const d=await api("/api/users",Object.fromEntries(new FormData(form)));result.textContent="Account created: "+d.email;form.reset();await load()}catch(error){result.textContent=error.message}finally{button.disabled=false}}}
