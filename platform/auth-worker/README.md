@@ -31,6 +31,19 @@ Do not send a real password or bootstrap token in chat.
 
    Choose a unique password with at least 14 characters. The bootstrap endpoint can initialize the administrator only once.
 
+## MCP system health monitoring
+
+The administrator dashboard calls the MCP health endpoint through this Worker. The Cloudflare Access service-token credentials stay server-side and are never exposed to the browser.
+
+Before deploying the health-monitoring update, configure these two Worker secrets from this directory:
+
+```bash
+npx wrangler secret put MCP_ACCESS_CLIENT_ID
+npx wrangler secret put MCP_ACCESS_CLIENT_SECRET
+```
+
+Use the existing **Benedix Claude MCP** service token's Client ID and Client Secret. Do not commit either value or paste the secret into chat. The same service token is already authorized by the MCP Access Service Auth policy.
+
 ## Deploy updates from source
 
 From `platform/auth-worker`:
